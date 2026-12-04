@@ -10,7 +10,8 @@ Inputs (data/):
   tissue_se.tsv, panel_dilution.tsv, wgbs_dilution.tsv
                                      independent CpG-level analysis (TCGA GI cancers)
 
-Outputs: figures/*.pdf and *.png, source_data/*.csv, source_data/Source_Data.xlsx,
+Outputs: six figure pairs, including Supplementary Fig. 1 (Cohort 2 and Cohort 4),
+         figures/*.pdf and *.png, source_data/*.csv, source_data/Source_Data.xlsx,
          source_data/numbers.json
 Run from the repository root: python code/05_figures/generate_figures_and_source_data.py
 """
@@ -638,7 +639,7 @@ N["D_depth"] = {f"{r['SE']}_{r['fraction']}_{r['depth']}":
 letter(ax, "c")
 save(fig, "ExtendedDataFig3")
 
-# ================================================================ Supplementary Table 1 (Cohort 2 and Cohort 4)
+# ================================================================ Supplementary Fig. 1 (Cohort 2 and Cohort 4)
 # Table S18 repeats the SE headers for tumour Visium, tumour EM-seq and plasma
 # EM-seq. pandas appends ".2" to the third block (matched plasma).
 raw = cohort2_profiles.apply(pd.to_numeric, errors="coerce")
@@ -654,8 +655,8 @@ template = C.loc[dC.index[dC["tumour_frac"].eq(0)], SEs].mean()
 reference = plasma.apply(lambda row: stats.spearmanr(row, template).statistic,
                         axis=1).rename("rho")
 assert len(within) == 15 and len(reference) == 88 and reference.notna().all()
-within.to_csv(SD / "ST1a_cohort2_within_patient_corr.csv", index_label="patient")
-reference.to_csv(SD / "ST1a_published88_vs_healthy_template.csv", index_label="sample")
+within.to_csv(SD / "SF1a_cohort2_within_patient_corr.csv", index_label="patient")
+reference.to_csv(SD / "SF1a_published88_vs_healthy_template.csv", index_label="sample")
 
 
 def summarize_rho(rho):
@@ -679,7 +680,7 @@ pre = patients["Time point"].str.startswith("Pre-ICI")
 assert patients[scores].notna().all().all() and patients["in_cohort2"].sum() == 8
 assert set(patients.index[~pre]) == {"WU1609", "WU2130", "WU2356", "WU2204"}
 assert patients.loc[~pre, "Time point"].eq("Intra-ICI (not immunotherapy naive)").all()
-patients.to_csv(SD / "ST1b_cohort4_patients.csv", index_label="patient")
+patients.to_csv(SD / "SF1b_cohort4_patients.csv", index_label="patient")
 
 rows = []
 for group, frame in (("All", patients), ("Pre-ICI", patients.loc[pre])):
@@ -691,27 +692,76 @@ for group, frame in (("All", patients), ("Pre-ICI", patients.loc[pre])):
         rows.append(dict(group=group, SE=se, n=len(frame), DCB=len(dcb), NDB=len(ndb),
                          auc=u / (len(dcb) * len(ndb)), p=p))
 cohort4_aucs = pd.DataFrame(rows)
-cohort4_aucs.to_csv(SD / "ST1b_cohort4_auc_summary.csv", index=False)
+cohort4_aucs.to_csv(SD / "SF1c_cohort4_auc_summary.csv", index=False)
 N["cohort4"] = dict(n=len(patients), overlap=int(patients["in_cohort2"].sum()),
                     intra_ici=list(patients.index[~pre]), pre_ici=int(pre.sum()), auc=rows)
 
 
-table_rows = []
-for group, key in (("Cohort 2 within-patient", "cohort2_within_patient"),
-                   ("Published 88 vs healthy template", "published88_vs_healthy")):
-    summary = N[key]
-    table_rows.append({"part": "a", "group": group, "n": summary["n"],
-                       "median": f"{summary['median']:.2f}",
-                       "IQR": f"{summary['q25']:.2f} to {summary['q75']:.2f}",
-                       "range": f"{summary['min']:.2f} to {summary['max']:.2f}"})
-for row in N["cohort4"]["auc"]:
-    table_rows.append({"part": "b", "group": row["group"], "SE": row["SE"],
-                       "DCB": row["DCB"], "NDB": row["NDB"],
-                       "AUC": f"{row['auc']:.2f}", "P": f"{row['p']:.2f}"})
-table = pd.DataFrame(table_rows)
-for column in ("n", "DCB", "NDB"):
-    table[column] = table[column].astype("Int64")
-table.to_csv(SD / "ST1_table.csv", index=False)
+def plot_profile_correlations(ax, within, reference):
+    rng = np.random.default_rng(1729)
+    for x, (rho, color) in enumerate(((within, BLUE), (reference, ORANGE))):
+        ax.boxplot(rho, positions=[x], widths=.54, showfliers=False,
+                   medianprops={"color": INK}, zorder=3)
+        ax.scatter(x + rng.uniform(-.22, .22, len(rho)), rho, s=8,
+                   color=color, alpha=.6, linewidths=0)
+        ax.text(x, 1.13, f"Median {rho.median():.2f}", ha="center", fontsize=6)
+    ax.axhline(0, ls="--", color=GREY, lw=.65)
+    ax.set(ylim=(-1, 1.32), yticks=[-1, -.5, 0, .5, 1], ylabel="8-SE Spearman correlation")
+    ax.set_xticks([0, 1], [f"Cohort 2 plasma\nvs tumour Visium\n(n = {len(within)})",
+                           f"Published plasma\nvs healthy cfDNA\n(n = {len(reference)})"])
+
+
+def plot_cohort4_patients(ax, patients, pre, counts):
+    for i, se in enumerate(COHORT4_SCORES):
+        for j, response in enumerate(("DCB", "NDB")):
+            group = patients[patients["Response"] == response]
+            for shift, (patient, row) in zip(np.linspace(-.29, .29, len(group)), group.iterrows()):
+                color = BLUE if row["in_cohort2"] else ORANGE
+                ax.scatter(3 * i + j + shift, row[se], marker="o" if pre[patient] else "D",
+                           s=12, facecolor=color if pre[patient] else "white", edgecolor=color, lw=.8)
+        ax.text(3 * i + .5, -.16, se, transform=ax.get_xaxis_transform(), ha="center")
+    ax.set_xticks([0, 1, 3, 4, 6, 7], ["DCB", "NDB"] * 3, fontsize=5.5)
+    ax.set(xlim=(-.65, 7.65), ylim=(.088, .155), ylabel="Plasma SE level")
+    ax.text(0, -.32, f"● Pre-ICI ({counts['pre_ici']})    $\\diamond$ Intra-ICI ({len(counts['intra_ici'])})",
+            transform=ax.transAxes, fontsize=6.5)
+    handles = [Line2D([], [], color=c, lw=2) for c in (BLUE, ORANGE)]
+    ax.legend(handles, [f"In Cohort 2 ({counts['overlap']})", f"Other ({counts['n'] - counts['overlap']})"],
+              loc="upper left", bbox_to_anchor=(-.02, -.35), ncol=2,
+              columnspacing=.8, handlelength=1, borderaxespad=0)
+
+
+def plot_cohort4_discrimination(ax, cohort4_aucs):
+    for i, (group, color) in enumerate((("All", BLUE), ("Pre-ICI", ORANGE))):
+        values = cohort4_aucs[cohort4_aucs["group"] == group].set_index("SE").loc[COHORT4_SCORES]
+        centers = np.arange(3) + (i - .5) * .44
+        ax.bar(centers, values.auc, width=.40, color=color, label=f"{group} (n = {values.n.iloc[0]})")
+        for x, row in zip(centers, values.itertuples()):
+            ax.text(x, row.auc + .025, f"{row.auc:.2f}", ha="center", fontsize=6)
+            ax.text(x, -.20 - .09 * i, f"P={row.p:.2f}", ha="center", fontsize=5.5,
+                    transform=ax.get_xaxis_transform())
+    ax.axhline(.5, ls="--", lw=.7, color=MUTED)
+    ax.set(ylim=(0, 1), ylabel="DCB vs NDB AUC", yticks=[0, .25, .5, .75, 1])
+    ax.set_xticks(range(3), ["SE7", "SE8", "SE4 (rev.)"])
+    min_p = cohort4_aucs.loc[cohort4_aucs["group"] == "Pre-ICI", "p"].min()
+    ax.text(.5, -.50, f"Two-sided Mann–Whitney U P\nPre-ICI: all P ≥ {min_p:.2f}",
+            ha="center", transform=ax.transAxes, fontsize=6.5)
+    ax.legend(loc="upper center", ncol=2, columnspacing=.6, handlelength=1)
+
+
+# Supplementary Fig. 1 uses a fixed canvas and staggered P-value rows beneath the AUC bars.
+with mpl.rc_context({"text.color": INK, "axes.labelcolor": "black",
+                     "xtick.major.width": .8, "ytick.major.width": .8, "savefig.dpi": 300}):
+    fig, axes = plt.subplots(1, 3, figsize=(183 * MM, 68 * MM),
+                             gridspec_kw={"width_ratios": [1, 1.17, 1.24]})
+    fig.subplots_adjust(left=.076, right=.988, top=.85, bottom=.32, wspace=.51)
+    plot_profile_correlations(axes[0], within, reference)
+    plot_cohort4_patients(axes[1], patients, pre, N["cohort4"])
+    plot_cohort4_discrimination(axes[2], cohort4_aucs)
+    for ax, ch, title in zip(axes, "abc", ("Plasma profile concordance", "Cohort 4 by response",
+                                           "Cohort 4 discrimination")):
+        ax.set_title(title, loc="left", fontsize=7, pad=7)
+        ax.text(-.22, 1.07, ch, transform=ax.transAxes, weight="bold", fontsize=8)
+    save(fig, "SupplementaryFig1", bbox_inches=None)
 
 # ================================================================ Source Data
 def csv_cell(value):
@@ -736,11 +786,10 @@ def write_source_workbook(directory):
         "ED2c_panel_dilution.csv": "ED2c_gi_panel_dilution",
         "run_comparison_C.csv": "ED3_run_comparison",
         "D_depth_tracking.csv": "ED3c_D_depth",
-        "ST1a_cohort2_within_patient_corr.csv": "ST1a_cohort2_within",
-        "ST1a_published88_vs_healthy_template.csv": "ST1a_plasma88_healthy",
-        "ST1b_cohort4_patients.csv": "ST1b_cohort4_patients",
-        "ST1b_cohort4_auc_summary.csv": "ST1b_cohort4_auc",
-        "ST1_table.csv": "ST1_table",
+        "SF1a_cohort2_within_patient_corr.csv": "SF1a_cohort2_within",
+        "SF1a_published88_vs_healthy_template.csv": "SF1a_plasma88_healthy",
+        "SF1b_cohort4_patients.csv": "SF1b_cohort4_patients",
+        "SF1c_cohort4_auc_summary.csv": "SF1c_cohort4_auc",
     }
     for path in sorted(directory.glob("*.csv")):
         if path.name not in sheets:
