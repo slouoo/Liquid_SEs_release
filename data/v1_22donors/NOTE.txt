@@ -1,0 +1,1 @@
+First run: 22 healthy cfDNA donors, 137 atlas samples, 246+480 input profiles (2026-12-02). Superseded by the 23-donor rebuild.

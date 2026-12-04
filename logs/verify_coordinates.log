@@ -1,0 +1,8 @@
+single-CpG blocks: 5357
+  atlas index equals the block's single CpG index: 5357 / 5357
+  hg19 position equals block start + 1:            0 / 5357
+  both, zero tolerance:                            0 / 5357
+
+end-to-end chain verified with no slack for 0 CpGs (0% of the feature space)
+
+round trip index -> hg19 position agrees with the manifest: 38431 / 38431

@@ -1,0 +1,25 @@
+distance to the next model CpG on the same chromosome (bp):
+  10th percentile         72
+  25th percentile        399
+  50th percentile      12606
+  75th percentile      63512
+  90th percentile     181328
+
+share of model CpGs within 150 bp of the next one: 16.3%
+fragment-sized clusters: 32176, holding 38431 CpGs
+  cluster size distribution: {1: 28230, 2: 2654, 3: 797, 4: 257, 5: 122, 6: 58}
+  CpGs that are alone in their cluster: 73.5%
+
+if a 450-CpG set were drawn at random from this space, the expected number of
+independent fragments covering it is about 377, against 450 CpGs,
+so the noise in a set score is understated by a factor of about 1.09
+
+atlas cfDNA per-CpG coverage: median 83, mean 83, 10th pct 17, 1st pct 0
+
+rescaled to median 10x: mean 10.0, CpGs with no read 5.0%
+  noise per CpG, fixed depth   0.3162
+  noise per CpG, observed spread 0.4441  (1.40x worse)
+
+rescaled to median 30x: mean 29.9, CpGs with no read 4.5%
+  noise per CpG, fixed depth   0.1826
+  noise per CpG, observed spread 0.3155  (1.73x worse)
