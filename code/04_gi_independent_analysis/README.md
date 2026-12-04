@@ -16,11 +16,11 @@ and Fig. 2 come from `../05_figures/generate_figures_and_source_data.py` and the
 |---|---|
 | `02_export_tcga_gi_expression.R` | export the TCGA GI expression cohorts |
 | `03_build_hg19_cpg_index.py` | rebuild and verify the hg19 genome-wide CpG index |
-| `04_fetch_gi_cfdna_atlas.py` | fetch the GSE186458 cell types used as the cfDNA background |
+| `04_fetch_gi_cfdna_atlas.py` | fetch the GSE186458 cell types used as the cfDNA background (GEO GSE186458) |
 | `05_map_450k_probes_to_panel_regions.py`, `06_extract_tcga_gi_panel_region_beta.R` | map 450K probes into the capture-panel regions and average |
 | `07_select_composition_marker_probes.py`, `08_extract_tcga_gi_marker_beta.R`, `09_compute_cell_composition_scores.py`, `10_select_subset_marker_probes.py`, `11_extract_tcga_gi_subset_beta.R` | cell-composition marker probes, their TCGA betas, and the 66 composition scores |
 | `12_extract_tcga_gi_se_levels.py` | SE abundances for the TCGA GI tumours, taken from Supplementary Table 13 of the paper |
-| `13_run_tcga_gi_se_dmp.R` → `14_select_loco_se_cpgs.py` → `15_extract_tcga_gi_se_cpg_beta.R` (`16_run_se_cpg_selection_pipeline.sh` runs all three) | per-cohort differential methylation by SE abundance, leave-one-cohort-out CpG selection, beta extraction |
+| `13_run_tcga_gi_se_dmp.R` -> `14_select_loco_se_cpgs.py` -> `15_extract_tcga_gi_se_cpg_beta.R` (`16_run_se_cpg_selection_pipeline.sh` runs all three) | per-cohort differential methylation by SE abundance, leave-one-cohort-out CpG selection, beta extraction |
 | `17_evaluate_gi_tissue_se_prediction.py` | Extended Data Fig. 2a: SE abundance from methylation, against the composition-only baseline |
 | `18_build_gi_residual_targets.py` | the target table (SE abundance, and SE abundance with composition removed) |
 | `19_simulate_gi_panel_dilution.py` | Extended Data Fig. 2c: dilution into 46 real healthy plasma samples, capture-panel regions |
@@ -36,4 +36,4 @@ and Fig. 2 come from `../05_figures/generate_figures_and_source_data.py` and the
 - The methylation capture-panel plasma cohort GSE149438, used for the 46 healthy plasma
   samples in Extended Data Fig. 2c.
 - CellMethMarker cell-type marker regions, and the sorted leukocyte subsets of GSE167998.
-- GSE186458 .beta files.
+- GSE186458 .beta files (public, GEO; Loyfer et al. 2023).

@@ -1,0 +1,9 @@
+part,group,n,median,IQR,range,SE,DCB,NDB,AUC,P
+a,Cohort 2 within-patient,15,-0.02,-0.24 to 0.37,-0.86 to 0.88,,,,,
+a,Published 88 vs healthy template,88,0.95,0.88 to 0.98,-0.93 to 1.00,,,,,
+b,All,,,,,SE7,6,4,0.75,0.26
+b,All,,,,,SE8,6,4,0.71,0.35
+b,All,,,,,SE4,6,4,0.75,0.26
+b,Pre-ICI,,,,,SE7,3,3,0.67,0.70
+b,Pre-ICI,,,,,SE8,3,3,0.56,1.00
+b,Pre-ICI,,,,,SE4,3,3,0.67,0.70

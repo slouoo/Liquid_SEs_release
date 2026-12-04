@@ -13,7 +13,7 @@ pip install numpy pandas scipy matplotlib openpyxl
 python code/05_figures/generate_figures_and_source_data.py
 ```
 
-The script writes six PDF/PNG figure pairs to `figures/` and 18 panel CSVs, the unformatted `Source_Data.xlsx` workbook and `numbers.json` (the quoted analysis numbers) to `source_data/`. It also runs the depth, donor-comparison and SE7 residual analyses and the Cohort 2 and Cohort 4 checks behind Extended Data Fig. 4.
+The script writes five PDF/PNG figure pairs to `figures/` and 19 CSVs, the unformatted 19-sheet `Source_Data.xlsx` workbook and `numbers.json` (the quoted analysis numbers) to `source_data/`. It also runs the depth, donor-comparison and SE7 residual analyses and the Cohort 2 and Cohort 4 checks behind Supplementary Table 1.
 
 ## Contents
 
@@ -23,7 +23,7 @@ The script writes six PDF/PNG figure pairs to `figures/` and 18 panel CSVs, the 
 - The independent GI pipeline documents its TCGA workflow and external inputs. [GI pipeline README](code/04_gi_independent_analysis/README.md)
 - `code/05_figures/` contains the figure generator. `figures/` holds its PDF and PNG exports, `source_data/` holds the CSVs and workbook, and `logs/` holds the original analysis logs.
 
-Extended Data Fig. 4 compares paired plasma and tumour Visium profiles with plasma and healthy-template profiles. The WashU audit links Table S20 timing and response to Table S26 scores and Table S17 membership. Pre-ICI indicates timing relative to the indexed therapy, including patients with prior immunotherapy.
+The generator produces Supplementary Table 1 via `source_data/ST1*.csv`, covering Cohort 2 within-patient concordance, the published plasma comparison with the healthy template, and the Cohort 4 sampling-timing audit. The WashU audit links Table S20 timing and response to Table S26 scores and Table S17 membership. Pre-ICI indicates timing relative to the indexed therapy, including patients with prior immunotherapy.
 
 ## Key findings
 
@@ -78,4 +78,4 @@ The Zenodo deposit excludes the original atlas, the sorted EPIC leukocyte refere
 | `code/03_published_cohort_reanalysis/01_analyse_training_purity_coupling.py` | Correlate TCGA SKCM training SE labels with InfiniumPurify tumour purity | `training_labels_vs_purity.csv` (Extended Data Fig. 1d) |
 | `code/03_published_cohort_reanalysis/02_analyse_se7_pc1_residual.py` | Evaluate full and leave-one-out PC1 rank residuals of plasma SE7 and SE8 | `se7_residual.csv` (Extended Data Fig. 1c) |
 | `code/04_gi_independent_analysis/` (`17_evaluate_gi_tissue_se_prediction.py`, `19_simulate_gi_panel_dilution.py`, `20_simulate_gi_wgbs_dilution.py`, plus steps `01`–`16`, `18`, `21`–`22`) | Independent CpG-level vs 66-score cell-composition validation in 1,096 TCGA GI tumours | `ED2a_tissue.csv`, `ED2b_wgbs_dilution.csv`, `ED2c_panel_dilution.csv` (Extended Data Fig. 2) |
-| `code/05_figures/generate_figures_and_source_data.py` | Master script generating all main & Extended Data figures, Cohort 2/4 reanalysis, CSVs and unformatted `Source_Data.xlsx` | **Figs. 1–2**, **Extended Data Figs. 1–4**, `source_data/*.csv`, `source_data/Source_Data.xlsx`, `source_data/numbers.json` |
+| `code/05_figures/generate_figures_and_source_data.py` | Master script generating the figures and Supplementary Table 1, CSVs and unformatted `Source_Data.xlsx` | **Figs. 1–2, Extended Data Figs. 1–3 and Supplementary Table 1**, `source_data/*.csv`, `source_data/Source_Data.xlsx`, `source_data/numbers.json` |
