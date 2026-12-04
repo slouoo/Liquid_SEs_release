@@ -6,7 +6,7 @@ This repository tests how tumour DNA fraction and blood-cell composition affect 
 
 ## Reproduce the figures and source data
 
-Run from the repository root with Python 3.9+. The figures use Arial and fall back to a default font if Arial is unavailable.
+Run from the repository root with Python 3.9+.
 
 ```bash
 pip install numpy pandas scipy matplotlib openpyxl
