@@ -1,10 +1,9 @@
 #!/usr/bin/env Rscript
-# Original: 220b_tcga_subset_beta.R. Role: extract tcga gi subset beta.
 # Extract the leukocyte-subset marker probes from the TCGA GI cohorts.
 suppressPackageStartupMessages(library(data.table))
-KB <- path.expand("~/KnowledgeBase")
-TC <- path.expand("~/GWAS/out/MCP/tcga")
-CM <- path.expand("~/GWAS/out/MCP/comp")
+KB <- Sys.getenv("TCGA_FIREHOSE_DIR", "data/Firehose")
+TC <- Sys.getenv("GI_TCGA_DIR", "results/gi/tcga")
+CM <- Sys.getenv("GI_COMPOSITION_DIR", "results/gi/comp")
 COHORTS <- c("COADREAD", "ESCA", "STAD", "LIHC", "PAAD")
 
 want <- unique(fread(file.path(CM, "subset_markers.tsv"))$probe)

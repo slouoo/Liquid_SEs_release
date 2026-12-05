@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# Original: 230j_liquid_confound.py. Role: analyse published liquid se confounding.
 """Is the Liquid EcoTyper plasma signal a tumour-content readout?
 
 Uses only the paper's supplementary tables:
@@ -8,14 +7,13 @@ Uses only the paper's supplementary tables:
        Melanoma DNA is globally hypomethylated, so in plasma this one number falls as
        tumour content rises: a model-free tumour-content proxy available for every sample.
   S26  liquid SE levels and targeted-panel ctDNA (mean SNV AF, %)
-  S18  rank-normalised SE levels in paired tumour and plasma (cohort 2)
 
 Questions:
   1  how tightly do liquid SE levels track ctDNA and plasma mean methylation?
   2  does a model-free tumour-content proxy predict ICI response / OS as well as the SEs?
-  3  does tumour-plasma SE concordance survive conditioning on plasma tumour content?
+  3  how much of the published plasma SE variation and ICI prediction does PC1 carry?
 
-Writes ~/GWAS/out/MCP/se/liquid_confound_*.tsv
+Writes results/gi/se/liquid_confound_*.tsv
 """
 import os
 
@@ -25,8 +23,9 @@ import pandas as pd
 from scipy import stats
 from scipy.stats import rankdata
 
-X = os.path.expanduser("~/GWAS/data/SpatialEcoTyper/41586_2026_10452_MOESM3_ESM.xlsx")
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
+X = os.environ.get("LIQUID_SE_TABLES", "data/41586_2026_10452_MOESM3_ESM.xlsx")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
+os.makedirs(SE, exist_ok=True)
 wb = openpyxl.load_workbook(X, read_only=True)
 
 
@@ -45,6 +44,7 @@ s19 = table("Table S19", "Patient (pre-ICI plasma sample)").rename(
     columns={"Patient (pre-ICI plasma sample)": "id"})
 s21 = table("Table S21", "Cohort")
 s26 = table("Table S26", "Sample ID").rename(columns={"Sample ID": "id"})
+wb.close()
 s21 = s21[s21["Sample type"] == "Plasma"].copy()
 s21["meth"] = num(s21["Average methylationc"])
 s21["conc"] = num(s21["cfDNA concentration (ng/mL)"])
@@ -135,50 +135,7 @@ for k in ("SE7", "-ctDNA", "mean methylation"):
     a, na = auc(v, sub["dcb"]); c, nc = cindex(v, sub["OS (months)"], sub["Death"])
     print(f"    {k:18s} AUC {a:.3f} (n={na})  C {c:.3f} (n={nc})")
 
-print("\n=== 3. cohort 2: tumour-plasma concordance, raw and given plasma mean methylation ===")
-rows18 = [r[1:] for r in wb["Table S18"].iter_rows(values_only=True)]
-# Blocks 1-2 are rank-normalised pairs (Visium vs plasma, tumour EM-seq vs plasma);
-# block 3 holds raw values for three compartments and is not a pairwise table.
-all_heads = [k for k, r in enumerate(rows18) if r and r[0] == "Sample"]
-heads = all_heads[:2]
-c2 = s21[s21["Cohort"].astype(str).str.startswith("Cohort 2")
-         & (s21["Condition"] == "Melanoma")]["meth"]
-c3 = s21[s21["Cohort"].astype(str).str.contains("Cohort 3")]["meth"]
-print(f"  plasma mean methylation: healthy {hc.median():.3f}, cohort 2 melanoma "
-      f"{c2.median():.3f} (n={len(c2)}), cohort 3 {c3.median():.3f} (n={len(c3)}); "
-      f"cohort 2 below the healthy minimum: {(c2 < hc.min()).sum()} of {len(c2)}")
-out3 = []
-blocks = {}
-for j, h in enumerate(heads):
-    label = str(rows18[h - 1][0] or rows18[h - 2][0])[:40]
-    end = all_heads[j + 1] - 2 if j + 1 < len(all_heads) else len(rows18)
-    block = [r for r in rows18[h + 1:end] if r and r[0] and str(r[0]).strip() not in ("", "Sample")]
-    hdr = rows18[h]
-    nse = (len([x for x in hdr if x]) - 1) // 2
-    names = [x for x in hdr[1:1 + nse]]
-    df = pd.DataFrame([[r[0]] + [num(x) for x in r[1:1 + 2 * nse]] for r in block])
-    df.columns = ["id"] + [f"T_{s}" for s in names] + [f"P_{s}" for s in names]
-    df = df.dropna(subset=[f"T_{names[0]}"])
-    df["meth"] = df["id"].map(pl["meth"])
-    blocks[j + 1] = (df, names)
-    print(f"\n  block {j + 1}: {label}  (n={len(df)}, mean methylation for "
-          f"{df['meth'].notna().sum()})")
-    for s in names:
-        T, P = df[f"T_{s}"], df[f"P_{s}"]
-        r_raw = stats.spearmanr(T, P).statistic
-        r_pm = stats.spearmanr(P, df["meth"], nan_policy="omit").statistic
-        r_tm = stats.spearmanr(T, df["meth"], nan_policy="omit").statistic
-        m = df["meth"].notna()
-        rp = stats.spearmanr(resid(T[m], df["meth"][m]), resid(P[m], df["meth"][m])).statistic
-        out3.append({"block": j + 1, "SE": s, "n": len(df), "rho_tumour_plasma": r_raw,
-                     "rho_plasma_meth": r_pm, "rho_tumour_meth": r_tm,
-                     "partial_given_meth": rp})
-        print(f"    {s}: tumour-plasma {r_raw:+.2f}  plasma~meth {r_pm:+.2f}  "
-              f"tumour~meth {r_tm:+.2f}  partial {rp:+.2f}")
-t3 = pd.DataFrame(out3)
-print("\n  medians by block:")
-print(t3.groupby("block")[["rho_tumour_plasma", "partial_given_meth"]].median().round(3).to_string())
-print("\n=== 4. how many dimensions does the plasma SE readout have? ===")
+print("\n=== 3. how many dimensions does the plasma SE readout have? ===")
 L = d[SEs].dropna()
 Lz = (L - L.mean()) / L.std()
 u, sv, vt = np.linalg.svd(Lz.values, full_matrices=False)
@@ -199,27 +156,5 @@ for s in ("SE7", "SE8"):
     a, _ = auc(resid(dd[s], pc1), dd["dcb"])
     print(f"  {s} after removing PC1: AUC {a:.3f}")
 
-print("\n  paired cohort 2: concordance carried by one axis?")
-for j, (df, names) in blocks.items():
-    T = df[[f"T_{s}" for s in names]].astype(float)
-    P = df[[f"P_{s}" for s in names]].astype(float)
-    def axis(M):
-        Mz = (M - M.mean()) / M.std()
-        uu, ss, vv = np.linalg.svd(Mz.values, full_matrices=False)
-        x = pd.Series(uu[:, 0] * ss[0], index=M.index)
-        return x * np.sign(np.corrcoef(x, M.iloc[:, names.index("SE7")])[0, 1]), \
-            ss[0] ** 2 / (ss ** 2).sum()
-    tp, tv = axis(T)
-    pp, pv = axis(P)
-    r_axis = stats.spearmanr(tp, pp).statistic
-    after = []
-    for s in names:
-        after.append(stats.spearmanr(resid(T[f"T_{s}"], tp), resid(P[f"P_{s}"], pp)).statistic)
-    print(f"  block {j} (n={len(df)}): PC1 explains tumour {tv:.0%}, plasma {pv:.0%}; "
-          f"tumour PC1 vs plasma PC1 rho {r_axis:+.2f}; per-SE concordance after removing "
-          f"each compartment's PC1: median {np.median(after):+.2f} "
-          f"({' '.join(f'{s}:{v:+.2f}' for s, v in zip(names, after))})")
-
 t1.to_csv(os.path.join(SE, "liquid_confound_1_content.tsv"), sep="\t", index=False)
 t2.to_csv(os.path.join(SE, "liquid_confound_2_outcome.tsv"), sep="\t", index=False)
-t3.to_csv(os.path.join(SE, "liquid_confound_3_pairs.tsv"), sep="\t", index=False)

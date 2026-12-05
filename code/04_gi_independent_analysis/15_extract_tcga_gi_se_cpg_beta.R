@@ -1,13 +1,11 @@
 #!/usr/bin/env Rscript
-# Original: 230d_se_extract_beta.R. Role: extract tcga gi se cpg beta.
-# Pull the CpGs the SE folds selected out of each cohort's beta matrix, tumours only
-# (SE version of 200d_extract_beta.R; four cohorts).
+# Extract selected CpG betas for primary tumours in the four GI cohorts.
 # Usage: 15_extract_tcga_gi_se_cpg_beta.R [cpgs.txt] [out.tsv.gz]
 suppressPackageStartupMessages(library(data.table))
 args <- commandArgs(trailingOnly = TRUE)
-KB <- path.expand("~/KnowledgeBase")
-TC <- path.expand("~/GWAS/out/MCP/tcga")
-SE <- path.expand("~/GWAS/out/MCP/se")
+KB <- Sys.getenv("TCGA_FIREHOSE_DIR", "data/Firehose")
+TC <- Sys.getenv("GI_TCGA_DIR", "results/gi/tcga")
+SE <- Sys.getenv("GI_SE_DIR", "results/gi/se")
 WANT <- if (length(args) >= 1) args[1] else file.path(SE, "loco", "cpgs.txt")
 OUTF <- if (length(args) >= 2) args[2] else file.path(SE, "beta_selected.tsv.gz")
 COHORTS <- c("COADREAD", "ESCA", "STAD", "PAAD")

@@ -1,15 +1,10 @@
 #!/usr/bin/env python
-# Original: 230h_se_wgbs_dilution.py. Role: simulate gi wgbs dilution.
-"""Per-CpG (WGBS-like) dilution with SE targets (SE version of 226_wgbs_dilution.py).
+"""Dilute GI tumour methylation into synthetic healthy cfDNA at individual CpGs.
 
-Same optimistic simulation as 226_: TCGA tumours mixed per CpG into a synthetic healthy
-cfDNA background built from the Loyfer sorted-cell atlas at published plasma proportions,
-Dirichlet jitter per simulated donor, binomial redraw at a fixed per-CpG depth, LOCO ridge
-with 2,000 in-fold features. Differences: the CpG space is the SE-selected one
-(15_extract_tcga_gi_se_cpg_beta.R), the targets come from all_targets.tsv, and the folds run over the
-four cohorts the SE table covers.
-
-Writes ~/GWAS/out/MCP/se/<out>, rewritten after every pass.
+Use SE-selected CpGs, a Loyfer sorted-cell background with Dirichlet variation
+in donor composition and binomial sampling at fixed per-CpG depth. Evaluate
+the targets from 18_build_gi_residual_targets.py across four held-out cohorts
+with 2,000 features selected per training fold. Write results in GI_SE_DIR.
 """
 import argparse
 import os
@@ -20,9 +15,9 @@ from scipy import stats
 from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
-AT = os.path.expanduser("~/GWAS/data/MethAtlas")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
+AT = os.environ.get("GI_ATLAS_DIR", "data/MethAtlas")
 COHORTS = ["COADREAD", "ESCA", "STAD", "PAAD"]
 ALPHAS = np.logspace(0, 5, 12)
 

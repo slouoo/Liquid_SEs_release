@@ -3,22 +3,20 @@
 Matters Arising on Liquid EcoTyper (Zhang, Brown, Usmani et al., Nature 2026).
 
 Inputs (data/):
-  41586_2026_10452_MOESM3_ESM.xlsx   the paper's supplementary tables (S18, S19, S26)
+  41586_2026_10452_MOESM3_ESM.xlsx   the paper's supplementary tables (S19, S26)
   LSE_{A,C,D}_results.tsv            the authors' Liquid EcoTyper runs on our inputs
   design_{A,C,D}.tsv, v1_22donors/   mixture designs and the earlier web run
   skcm_samples.tsv                   TCGA melanoma training labels and purity
   tissue_se.tsv, panel_dilution.tsv, wgbs_dilution.tsv
                                      independent CpG-level analysis (TCGA GI cancers)
 
-Outputs: six figure pairs, including Supplementary Fig. 1 (Cohort 2),
-         figures/*.pdf and *.png, source_data/*.csv, source_data/Source_Data.xlsx,
-         source_data/numbers.json
+Outputs: five figure pairs (Fig1, Fig2, ExtendedDataFig1–3) as PDF and PNG in figures/.
+         source_data/ contains 14 CSVs, the 14-sheet Source_Data.xlsx and numbers.json.
 Run from the repository root: python code/05_figures/generate_figures_and_source_data.py
 """
 import csv
 import json
 import os
-import re
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import openpyxl
 import pandas as pd
+from matplotlib.gridspec import GridSpec
 from openpyxl.utils.inference import cast_numeric
 from scipy import stats
 from scipy.stats import rankdata
@@ -38,7 +37,6 @@ for directory in (F, SD):
     directory.mkdir(exist_ok=True)
 
 SEs = ["SE1", "SE2", "SE3", "SE4", "SE5", "SE7", "SE8", "SE9"]
-CLINICAL_SES = ["SE7", "SE8", "SE4", "SE9"]
 BLUE, ORANGE = "#2a78d6", "#eb6834"
 COL = {"SE7": BLUE, "SE8": ORANGE}
 GREY, INK, MUTED = "#8a8984", "#0b0b0b", "#52514e"
@@ -63,9 +61,9 @@ def letter(ax, ch):
     ax.text(-0.22, 1.06, ch, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
 
 
-def save(fig, name, *, bbox_inches="tight"):
-    fig.savefig(F / f"{name}.pdf", bbox_inches=bbox_inches, pad_inches=0.03)
-    fig.savefig(F / f"{name}.png", dpi=300, bbox_inches=bbox_inches, pad_inches=0.03)
+def save(fig, name):
+    fig.savefig(F / f"{name}.pdf", bbox_inches="tight", pad_inches=0.03)
+    fig.savefig(F / f"{name}.png", dpi=300, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
 
 
@@ -97,7 +95,6 @@ with pd.ExcelFile(D / "41586_2026_10452_MOESM3_ESM.xlsx") as book:
     response_id = "Patient (pre-ICI plasma sample)"
     s19 = book.parse("Table S19", header=4, usecols=[response_id, "Response"])
     s19 = s19.dropna(subset=[response_id]).rename(columns={response_id: "id"})
-    cohort2_profiles = book.parse("Table S18", header=51, usecols="B:Z", nrows=22).set_index("Sample")
 
 P = s26.merge(s19, on="id", how="left", validate="one_to_one")
 for c in SEs:
@@ -281,12 +278,13 @@ ax = axs[0]
 q = P.dropna(subset=["ct", "SE7"])
 hi_bg = N["axis_endpoints"]["SE7"]["healthy_cfDNA"]
 lo_bg = N["axis_endpoints"]["SE7"]["pure_tumour"]
-ax.axhspan(lo_bg, hi_bg, color="#f0efec", lw=0, zorder=0)
+ax.axhspan(lo_bg, hi_bg, xmax=0.85, color="#f0efec", lw=0, zorder=0)
 for v, lab in ((hi_bg, "healthy cfDNA"), (lo_bg, "pure tumour")):
-    ax.axhline(v, color=MUTED, lw=0.6, ls="--", zorder=1)
-    ax.text(38, v, lab, fontsize=5.2, color=MUTED, va="center", ha="left")
-ax.text(38, (hi_bg + lo_bg) / 2, "model\noutput for", fontsize=5.2, color=MUTED,
-        va="center", ha="left", linespacing=1.3)
+    ax.axhline(v, xmax=0.85, color=MUTED, lw=0.6, ls="--", zorder=1)
+    ax.text(0.875, v, lab, transform=ax.get_yaxis_transform(), fontsize=5.2, color=MUTED,
+            va="center")
+ax.text(0.875, (hi_bg + lo_bg) / 2, "model\noutput for", transform=ax.get_yaxis_transform(),
+        fontsize=5.2, color=MUTED, va="center", linespacing=1.3)
 for resp in ("DCB", "NDB"):
     s = q[q["Response"] == resp]
     ax.scatter(s["ct"], s["SE7"], s=12, linewidths=0.6,
@@ -296,11 +294,13 @@ ax.set_xscale("symlog", linthresh=0.1, linscale=0.4)
 ax.set_xticks([0, 0.1, 1, 10])
 ax.set_xticklabels(["0", "0.1", "1", "10"])
 ax.set_xlim(-0.03, 120)
+ax.set_ylim(bottom=0.04)
 ax.set_xlabel("ctDNA (mean SNV allele fraction, %)")
 ax.set_ylabel("Plasma SE7 level")
-r, p = N["paper_rho_ctDNA"]["SE7"]
-ax.text(0.03, 0.50, f"Spearman ρ = {r:.2f}\nn = {N['paper_n_ctDNA']}", transform=ax.transAxes,
-        ha="left", va="center", fontsize=6, color=INK)
+r, _ = N["paper_rho_ctDNA"]["SE7"]
+rho_label = f"{r:.2f}".replace("-", "−")
+ax.text(0.03, 0.097, f"Spearman ρ = {rho_label}\nn = {N['paper_n_ctDNA']}",
+        transform=ax.get_yaxis_transform(), va="center", fontsize=6, color=INK)
 ax.legend(loc="lower left", handletextpad=0.2, borderaxespad=0.1)
 ax.set_title("Published plasma levels", loc="left", color=INK)
 letter(ax, "a")
@@ -441,9 +441,13 @@ letter(ax, "c")
 save(fig, "Fig2")
 
 # ================================================================ Extended Data Fig. 1
-fig, axs = plt.subplots(1, 4, figsize=(183 * MM, 52 * MM),
-                        gridspec_kw={"width_ratios": [1, 0.7, 1.25, 0.85], "wspace": 0.72})
+fig = plt.figure(figsize=(183 * MM, 52 * MM))
+gs = GridSpec(1, 5, width_ratios=[1, 0.72, 0.12, 1.25, 0.85], wspace=0.8, figure=fig)
+axs = [fig.add_subplot(gs[i]) for i in (0, 1, 3, 4)]
+fig.subplots_adjust(left=0.065, right=0.96)
 ax = axs[0]
+# Allow for the inset colorbar and its labels inside the first column.
+ax.set_position(ax.get_position(original=True).shrunk(0.76, 1))
 cm = L.corr(method="spearman").values
 im = ax.imshow(cm, cmap=mpl.colors.LinearSegmentedColormap.from_list(
     "div", ["#2a78d6", "#f3f2ef", "#e34948"]), vmin=-1, vmax=1)
@@ -452,7 +456,8 @@ ax.set_yticks(range(len(SEs)))
 ax.set_xticklabels(SEs, rotation=90)
 ax.set_yticklabels(SEs)
 ax.spines[:].set_visible(False)
-cbar = fig.colorbar(im, ax=ax, fraction=0.045, pad=0.03)
+ax.set_anchor("N")
+cbar = fig.colorbar(im, cax=ax.inset_axes([1.035, 0, 0.045, 1]))
 cbar.ax.tick_params(labelsize=5.5)
 cbar.outline.set_linewidth(0.4)
 cbar.set_label("Spearman ρ", fontsize=6)
@@ -543,7 +548,7 @@ ax.axhline(0, color=MUTED, lw=0.5, ls=":")
 ax.set_xlabel("Tumour DNA in plasma (%)")
 ax.set_ylabel("Median ρ across 9 SEs")
 ax.set_ylim(-0.02, 0.72)
-ax.legend(loc="upper left", fontsize=5.2, borderaxespad=0.1)
+ax.legend(loc="upper left", fontsize=5.2, borderaxespad=0.1, handlelength=2.8, markerscale=0.8, numpoints=1)
 ax.set_title("Per-CpG (WGBS-like) dilution", loc="left", color=INK)
 letter(ax, "b")
 N["GI_wgbs_5pct"] = {f"{fam}_{d}": float(wdil[(wdil["family"] == fam) & (wdil["depth"] == d) &
@@ -563,7 +568,7 @@ ax.axhline(0, color=MUTED, lw=0.5, ls=":")
 ax.set_xlabel("Tumour DNA in plasma (%)")
 ax.set_ylabel("Median ρ")
 ax.set_ylim(-0.03, 0.62)
-ax.legend(loc="upper left", fontsize=5.2, borderaxespad=0.1)
+ax.legend(loc="upper left", fontsize=5.2, borderaxespad=0.1, handlelength=2.8, markerscale=0.8, numpoints=1)
 ax.set_title("Capture panel, 46 real healthy plasmas", loc="left", color=INK)
 letter(ax, "c")
 N["GI_panel_5pct"] = {fam: float(x[(x["family"] == fam) & (x["fraction"] == 0.05)]["rho"].median())
@@ -576,16 +581,26 @@ x.to_csv(os.path.join(SD, "ED2c_panel_dilution.csv"), index=False)
 # ================================================================ Extended Data Fig. 3
 fig, axs = plt.subplots(1, 3, figsize=(183 * MM, 58 * MM), gridspec_kw={"wspace": 0.7})
 ax = axs[0]
+control_x = 0.3  # display slot for the separate healthy-only control, left of the axis break
 for s in SEs:
     t = track[track["SE"] == s].sort_values("fraction")
-    xs = np.where(t["fraction"] == 0, 0.3, t["fraction"] * 100)
-    ax.plot(xs, t["mean_level"], color=col(s), lw=1.5 if s in COL else 0.8, marker="o" if s in COL else None,
-            ms=3, zorder=3 if s in COL else 2)
+    ax.plot(control_x, t.loc[t["fraction"] == 0, "mean_level"].item(), color=col(s),
+            marker="o" if s in COL else "_", ms=3, zorder=3 if s in COL else 2)
+    t = t[t["fraction"] > 0]
+    ax.plot(t["fraction"] * 100, t["mean_level"], color=col(s), lw=1.5 if s in COL else 0.8,
+            marker="o" if s in COL else None, ms=3, zorder=3 if s in COL else 2)
     if s in COL:
         ax.text(130, t["mean_level"].values[-1], s, fontsize=6, va="center")
 ax.set_xscale("log")
-ax.set_xticks([0.3, 1, 10, 100])
-ax.set_xticklabels(["0", "1", "10", "100"])
+ax.set_xticks([control_x, 1, 10, 100])
+ax.set_xticklabels(["0%", "1%", "10%", "100%"])
+minor_ticks = [multiple * decade for decade in (1, 10) for multiple in range(2, 10)]
+ax.xaxis.set_minor_locator(mpl.ticker.FixedLocator(minor_ticks))
+axis_base = ax.get_xaxis_transform()
+ax.plot([0.46, 0.67], [0, 0], transform=axis_base, color=fig.get_facecolor(), lw=2,
+        solid_capstyle="butt", clip_on=False, zorder=4)
+ax.plot([0.50, 0.61], [0, 0], transform=axis_base, linestyle="none", color=MUTED,
+        marker=[(-0.5, -1), (0.5, 1)], ms=4.5, mew=0.8, clip_on=False, zorder=5)
 ax.set_xlim(0.25, 220)
 ax.set_xlabel("Tumour DNA in plasma (%)")
 ax.set_ylabel("Mean SE level across 40 tumours")
@@ -619,7 +634,7 @@ for s in ("SE7", "SE8"):
     ax.plot(xs, d2["partial"], color=COL[s], lw=1.5, ls="--", marker="s", ms=3.5, zorder=3)
     ax.text(2.08, d2["naive_one_donor_mean"].iloc[-1], s, fontsize=6, va="center")
 ax.set_xticks(xs)
-ax.set_xticklabels(["no noise", "30x", "10x"])
+ax.set_xticklabels(["no noise", "30×", "10×"])
 ax.set_xlim(-0.25, 2.5)
 ax.set_ylim(0, 1.02)
 ax.axhline(0, color=MUTED, lw=0.5, ls=":")
@@ -636,129 +651,6 @@ N["D_depth"] = {f"{r['SE']}_{r['fraction']}_{r['depth']}":
 letter(ax, "c")
 save(fig, "ExtendedDataFig3")
 
-# ================================================================ Supplementary Fig. 1 (Cohort 2)
-# Table S18 repeats the eight SE columns for tumour Visium, tumour EM-seq and plasma EM-seq.
-raw = cohort2_profiles.apply(pd.to_numeric, errors="coerce")
-visium = raw[SEs]
-tumour_em = raw[[f"{se}.1" for se in SEs]].set_axis(SEs, axis="columns").dropna()
-plasma_cols = [f"{se}.2" for se in SEs]
-plasma_c2 = raw[plasma_cols].set_axis(SEs, axis="columns").dropna()
-assert len(tumour_em) == 19 and len(plasma_c2) == 22
-
-template = C.loc[dC.index[dC["tumour_frac"].eq(0)], SEs].mean()
-plasma = P.set_index("id")[SEs]
-assert len(plasma) == 88 and plasma.notna().all().all()
-
-
-def template_correlations(profiles, template):
-    return profiles.apply(lambda row: stats.spearmanr(row, template).statistic, axis=1)
-
-
-def summarize_rho(rho):
-    q25, q75 = rho.quantile([.25, .75])
-    return dict(n=len(rho), median=rho.median(), mean=rho.mean(), q25=q25, q75=q75,
-                iqr=q75 - q25, min=rho.min(), max=rho.max())
-
-
-c2_tumour_vs_healthy = template_correlations(tumour_em, template)
-c2_plasma_vs_healthy = template_correlations(plasma_c2, template)
-pub88_vs_healthy = template_correlations(plasma, template)
-template_groups = {
-    "Cohort 2 tumour EM-seq": c2_tumour_vs_healthy,
-    "Cohort 2 plasma EM-seq": c2_plasma_vs_healthy,
-    "Published melanoma plasma (Table S26)": pub88_vs_healthy,
-}
-healthy_corr = pd.concat(template_groups, names=["group", "sample"]).rename("spearman_rho")
-assert healthy_corr.notna().all()
-healthy_corr.to_csv(SD / "SF1a_healthy_template_corr.csv")
-
-N["cohort2_tumour_em_vs_healthy"] = summarize_rho(c2_tumour_vs_healthy)
-N["cohort2_plasma_vs_healthy"] = summarize_rho(c2_plasma_vs_healthy)
-N["published88_vs_healthy"] = dict(summarize_rho(pub88_vs_healthy),
-                                   fraction_gt_07=(pub88_vs_healthy > .7).mean(),
-                                   fraction_gt_08=(pub88_vs_healthy > .8).mean())
-
-# Fit PC1 separately for the full plasma series and for the paired-patient analysis.
-plasma_z = (plasma_c2 - plasma_c2.mean()) / plasma_c2.std()
-sv_all = np.linalg.svd(plasma_z, compute_uv=False)
-c2_plasma22_pc1_var = float(sv_all[0] ** 2 / (sv_all ** 2).sum())
-
-paired = visium.notna().all(axis=1) & raw[plasma_cols].notna().all(axis=1)
-assert paired.sum() == 15
-V = visium.loc[paired]
-M = raw.loc[paired, plasma_cols].set_axis(SEs, axis="columns")
-Mz = (M - M.mean()) / M.std()
-u, sv, vt = np.linalg.svd(Mz, full_matrices=False)
-pc1_c2 = pd.Series(u[:, 0] * sv[0], index=M.index)
-if np.corrcoef(pc1_c2, M["SE7"])[0, 1] < 0:
-    pc1_c2, vt[0] = -pc1_c2, -vt[0]
-c2_pc1_var = float(sv[0] ** 2 / (sv ** 2).sum())
-
-pc1_rows = []
-for idx, se in enumerate(SEs):
-    raw_rho, raw_p, n = sp(V[se], M[se])
-    resid_rho, resid_p, _ = sp(V[se], resid(M[se], pc1_c2))
-    pc1_rows.append(dict(
-        SE=se, n=n, raw_rho=raw_rho, raw_p=raw_p, pc1_resid_rho=resid_rho,
-        pc1_resid_p=resid_p, pc1_loading=vt[0, idx], pc1_var_explained=c2_pc1_var,
-        in_SF1b_panel=se in CLINICAL_SES,
-    ))
-pc1_results = pd.DataFrame(pc1_rows).set_index("SE")
-pc1_results.to_csv(SD / "SF1b_cohort2_pc1_residual.csv")
-N["cohort2_pc1"] = dict(
-    n_paired=len(M), pc1_var_paired=c2_pc1_var, n_plasma_all=len(plasma_c2),
-    pc1_var_all22=c2_plasma22_pc1_var,
-    per_se=pc1_results[
-        ["raw_rho", "raw_p", "pc1_resid_rho", "pc1_resid_p", "pc1_loading"]
-    ].to_dict(orient="index"),
-)
-
-fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(150 * MM, 70 * MM),
-                                 gridspec_kw={"width_ratios": [1, 1.17]})
-fig.subplots_adjust(left=.088, right=.983, top=.88, bottom=.21, wspace=.265)
-
-rng = np.random.default_rng(1729)
-for x, (rho, color) in enumerate(zip(template_groups.values(), (GREY, BLUE, ORANGE))):
-    ax_a.scatter(x + rng.uniform(-.22, .22, len(rho)), rho, s=7, color=color, alpha=.65, linewidths=0)
-    ax_a.boxplot(rho, positions=[x], widths=.53, showfliers=False, manage_ticks=False,
-                 boxprops={"color": MUTED, "linewidth": .65}, whiskerprops={"color": MUTED, "linewidth": .6},
-                 capprops={"color": MUTED, "linewidth": .6}, medianprops={"color": INK, "linewidth": 1})
-    median_label = f"Median {rho.median():.2f}".replace("-", "−")
-    ax_a.text(x, 1.09, median_label, ha="center", va="bottom", fontsize=6, color=INK)
-ax_a.axhline(0, ls="--", color=GREY, lw=.55, zorder=0)
-ax_a.set(xlim=(-.48, 2.53), ylim=(-1.05, 1.25), yticks=[-1, -.5, 0, .5, 1],
-         ylabel="8-SE Spearman ρ with healthy cfDNA template")
-ax_a.set_xticks(range(3), [f"Cohort 2\ntumour EM-seq\n(n = {len(tumour_em)})",
-                           f"Cohort 2\nplasma EM-seq\n(n = {len(plasma_c2)})",
-                           f"Published plasma\n(Table S26, n = {len(plasma)})"])
-ax_a.set_title("Healthy-template alignment (same model)", loc="left", pad=8)
-
-shown = pc1_results.loc[CLINICAL_SES]
-centres = np.arange(len(shown))
-for offset, prefix, color, label in ((-.24, "raw", BLUE, "Raw plasma"),
-                                     (.24, "pc1_resid", ORANGE, f"After plasma PC1 ({c2_pc1_var:.0%} var.)")):
-    rho, p = shown[f"{prefix}_rho"], shown[f"{prefix}_p"]
-    bars = ax_b.bar(centres + offset, rho, width=.29, color=color, label=label)
-    ax_b.bar_label(bars, labels=[f"{r:.2f}\nP = {pv:#.2g}" for r, pv in zip(rho, p)],
-                   padding=2.8, fontsize=6, color=INK, linespacing=1.12)
-ax_b.axhline(0, ls="--", color=GREY, lw=.55, zorder=0)
-ax_b.set(xlim=(-.57, len(shown) - .43), ylim=(-.08, 1.05), yticks=[0, .25, .5, .75, 1],
-         ylabel="Cross-patient Spearman ρ")
-ax_b.set_xticks(centres, shown.index)
-ax_b.set_title(f"Cohort 2 tumour–plasma correlation (n = {len(M)})", loc="left", pad=8)
-ax_b.legend(loc="upper center", bbox_to_anchor=(.5, -.16), ncol=2, handlelength=1.25,
-            handletextpad=.5, columnspacing=1.3, borderaxespad=0)
-for ax, ch in ((ax_a, "a"), (ax_b, "b")):
-    ax.yaxis.label.set_fontsize(6.5)
-    ax.annotate(ch, xy=(0, 1), xycoords="axes fraction", xytext=(-20, 8), textcoords="offset points",
-                fontsize=8, fontweight="bold", color=INK, va="baseline")
-save(fig, "SupplementaryFig1", bbox_inches=None)
-
-# The workbook discovers every CSV, including files left by the previous SF1 layout.
-for filename in ("SF1a_cohort2_within_patient_corr.csv", "SF1a_published88_vs_healthy_template.csv",
-                 "SF1b_cohort4_patients.csv", "SF1c_cohort4_auc_summary.csv"):
-    (SD / filename).unlink(missing_ok=True)
-
 # ================================================================ Source Data
 def csv_cell(value):
     number = cast_numeric(value)
@@ -766,7 +658,7 @@ def csv_cell(value):
 
 
 def write_source_workbook(directory):
-    """Write one unformatted worksheet per CSV in figure-panel order."""
+    """Write the 14 source-data CSVs in figure-panel order, one unformatted sheet each."""
     sheets = {
         "paper_plasma_S26_S19.csv": "Fig1a_S26_S19",
         "axis_endpoints.csv": "Fig1a_endpoints",
@@ -782,14 +674,7 @@ def write_source_workbook(directory):
         "ED2c_panel_dilution.csv": "ED2c_gi_panel_dilution",
         "run_comparison_C.csv": "ED3_run_comparison",
         "D_depth_tracking.csv": "ED3c_D_depth",
-        "SF1a_healthy_template_corr.csv": "SF1a_healthy_template",
-        "SF1b_cohort2_pc1_residual.csv": "SF1b_cohort2_pc1",
     }
-    for path in sorted(directory.glob("*.csv")):
-        if path.name not in sheets:
-            title = re.sub(r"[\\/*?:\[\]]", "_", path.stem)
-            sheets[path.name] = f"{len(sheets) + 1}_{title}"[:31]
-
     book = openpyxl.Workbook()
     book.remove(book.active)
     for filename, title in sheets.items():

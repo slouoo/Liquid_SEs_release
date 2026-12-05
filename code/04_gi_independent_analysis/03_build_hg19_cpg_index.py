@@ -1,9 +1,8 @@
 #!/usr/bin/env python
-# Original: 205_cpg_index.py. Role: build hg19 cpg index.
 """Rebuild the hg19 CpG index in the atlas's own order, and prove it is right.
 
 A .beta file from GSE186458 is a flat array of 28,217,448 (methylated, total) uint8 pairs,
-addressed by a genome-wide CpG index. The local index at ~/idx/CpG/hg19_CpG.gz has exactly
+addressed by a genome-wide CpG index. The hg19 CpG BED supplied via HG19_CPG_BED has exactly
 that many rows but is sorted lexicographically (chr1, chr10, chr11, ... chr2), while the
 atlas is sorted numerically (chr1, chr2, ...). Using the wrong one would silently read the
 wrong CpG for every probe outside chr1.
@@ -11,7 +10,7 @@ wrong CpG for every probe outside chr1.
 The blocks file carries both coordinates and CpG indices for 676k+ blocks, so the rebuilt
 index is checked against every one of them rather than against a couple of examples.
 
-Writes ~/GWAS/data/MethAtlas/cpg_index_hg19.tsv.gz (chr, pos, index) and, for our probes,
+Writes data/MethAtlas/cpg_index_hg19.tsv.gz (chr, pos, index) and, for our probes,
 probe_to_cpgidx.tsv.
 """
 import gzip
@@ -20,10 +19,10 @@ import os
 import numpy as np
 import pandas as pd
 
-IDX = os.path.expanduser("~/idx/CpG/hg19_CpG.gz")
-MA = os.path.expanduser("~/GWAS/data/MethAtlas")
-GI = os.path.expanduser("~/Mscore/GI")
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
+IDX = os.environ.get("HG19_CPG_BED", "data/ref/hg19_CpG.gz")
+MA = os.environ.get("GI_ATLAS_DIR", "data/MethAtlas")
+GI = os.environ.get("GI_PANEL_DIR", "data/gi_panel")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
 
 ORDER = [f"chr{i}" for i in range(1, 23)] + ["chrX", "chrY", "chrM"]
 rank = {c: i for i, c in enumerate(ORDER)}

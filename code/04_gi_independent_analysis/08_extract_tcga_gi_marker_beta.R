@@ -1,14 +1,13 @@
 #!/usr/bin/env Rscript
-# Original: 215b_tcga_marker_beta.R. Role: extract tcga gi marker beta.
 # Extract the CellMethMarker marker probes from the five TCGA GI cohorts.
 #
 # The probes we already hold were chosen for module association and barely touch the marker
 # regions - 42 probes for T cells, 32 for B - so a composition score needs its own
 # extraction. Tumours only, matched to the samples that carry a module level.
 suppressPackageStartupMessages(library(data.table))
-KB <- path.expand("~/KnowledgeBase")
-TC <- path.expand("~/GWAS/out/MCP/tcga")
-CM <- path.expand("~/GWAS/out/MCP/comp")
+KB <- Sys.getenv("TCGA_FIREHOSE_DIR", "data/Firehose")
+TC <- Sys.getenv("GI_TCGA_DIR", "results/gi/tcga")
+CM <- Sys.getenv("GI_COMPOSITION_DIR", "results/gi/comp")
 COHORTS <- c("COADREAD", "ESCA", "STAD", "LIHC", "PAAD")
 
 mp <- fread(file.path(CM, "marker_probes.tsv"))

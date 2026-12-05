@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-# Original: coverage.py. Role: assess variable coverage noise.
-"""Our resampling used one fixed depth for every CpG. Real coverage varies, and because
-noise goes as 1/sqrt(depth), variable coverage is noisier than fixed coverage at the same
-median. This measures the penalty, using the observed per-CpG coverage of the atlas cfDNA
-samples rescaled to a median of 10 and 30.
+"""Estimate the binomial depth penalty for heterogeneous atlas cfDNA coverage.
+
+At a given methylation probability beta, SD is sqrt(beta * (1 - beta)) / sqrt(depth).
+The reported RMS depth factors omit the common beta term. Their ratio is exact
+at fixed beta and uses observed coverage rescaled to median depth 10 or 30.
 """
 import numpy as np
 import pandas as pd
@@ -20,11 +20,12 @@ for target in (10, 30):
     d = cov * (target / np.median(cov))
     zero = (d < 0.5).mean()
     dd = np.clip(d, 1, None)
-    # noise in a set score goes as the root mean of 1/depth over the set
+    # Coverage below one is floored at one for this depth-factor calculation.
     fixed = 1 / np.sqrt(target)
     variable = np.sqrt(np.mean(1 / dd))
     print("\nrescaled to median %dx: mean %.1f, CpGs with no read %.1f%%" %
           (target, d.mean(), 100 * zero))
-    print("  noise per CpG, fixed depth   %.4f" % fixed)
-    print("  noise per CpG, observed spread %.4f  (%.2fx worse)"
-          % (variable, variable / fixed))
+    print(f"  Fixed depth factor (1/sqrt(depth)): {fixed:.4f}")
+    print(f"  Variable RMS depth factor: {variable:.4f}")
+    print(f"  Maximum fixed-depth binomial SD (beta = 0.5): {0.5 * fixed:.4f}")
+    print(f"  Variable/fixed SD ratio: {variable / fixed:.2f}× (common sqrt(beta*(1-beta)) cancels)")

@@ -1,18 +1,16 @@
 #!/usr/bin/env Rscript
-# Original: 230b_se_dmp.R. Role: run tcga gi se dmp.
 # Per-CpG differential methylation between high and low SE-abundance tumours, by cohort.
 #
-# Same protocol as 200a_tcga_dmp.R (Liquid EcoTyper: >75th vs <25th percentile within a
-# cohort, Welch t instead of Wilcoxon for speed), with the target switched from module
-# usage to SE abundance (12_extract_tcga_gi_se_levels.py). LIHC is absent from the SE table.
+# Compare the upper and lower quartiles of the SE abundances exported by step 12.
+# Compute Welch t statistics separately within each of the four cohorts.
 #
 # Usage: 13_run_tcga_gi_se_dmp.R [levels.tsv] [out_dir]
 # Writes <out_dir>/<cohort>.tsv.gz  (CpG x SE: delta and z)
 suppressPackageStartupMessages({library(data.table)})
 args <- commandArgs(trailingOnly = TRUE)
-KB  <- path.expand("~/KnowledgeBase")
-TC  <- path.expand("~/GWAS/out/MCP/tcga")
-SE  <- path.expand("~/GWAS/out/MCP/se")
+KB  <- Sys.getenv("TCGA_FIREHOSE_DIR", "data/Firehose")
+TC  <- Sys.getenv("GI_TCGA_DIR", "results/gi/tcga")
+SE  <- Sys.getenv("GI_SE_DIR", "results/gi/se")
 LEV <- if (length(args) >= 1) args[1] else file.path(SE, "se_levels.tsv")
 OUT <- if (length(args) >= 2) args[2] else file.path(SE, "dmp")
 dir.create(OUT, showWarnings = FALSE, recursive = TRUE)

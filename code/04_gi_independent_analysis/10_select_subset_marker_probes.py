@@ -1,15 +1,13 @@
 #!/usr/bin/env python
-# Original: 220a_subset_markers.py. Role: select subset marker probes.
 """Derive one-versus-rest markers for the leukocyte subsets CellMethMarker does not resolve.
 
-CellMethMarker stops at "B cells" and "T cells". The modules make claims about Treg, memory
-B and naive B, so those need their own markers. GSE167998 has them sorted on EPIC, so the
-markers are called here the same way CellMethMarker calls its own: hypomethylated in the
-target population relative to every other population, by a wide margin.
+GSE167998 provides sorted EPIC profiles for populations including Treg, memory B and
+naive B cells. Markers are selected for hypomethylation in the target population
+relative to every other sorted population.
 
 Probes are restricted to the 450K set, because the markers have to be measurable in TCGA.
 
-Writes ~/GWAS/out/MCP/comp/subset_markers.tsv (probe, cell_type, delta)
+Writes results/gi/comp/subset_markers.tsv (probe, cell_type, delta)
 """
 import gzip
 import os
@@ -17,9 +15,9 @@ import os
 import numpy as np
 import pandas as pd
 
-SB = os.path.expanduser("~/GWAS/data/SortedBlood")
-GI = os.path.expanduser("~/Mscore/GI")
-CM = os.path.expanduser("~/GWAS/out/MCP/comp")
+SB = os.environ.get("GI_SORTED_BLOOD_DIR", "data/SortedBlood")
+GI = os.environ.get("GI_PANEL_DIR", "data/gi_panel")
+CM = os.environ.get("GI_COMPOSITION_DIR", "results/gi/comp")
 MIN_DELTA = 0.20        # target must be this much lower than the closest other population
 MAX_TARGET = 0.50       # and hypomethylated in absolute terms
 TOP_N = 1500

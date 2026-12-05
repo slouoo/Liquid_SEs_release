@@ -1,8 +1,7 @@
-single-CpG blocks: 5357
-  atlas index equals the block's single CpG index: 5357 / 5357
-  hg19 position equals block start + 1:            0 / 5357
-  both, zero tolerance:                            0 / 5357
-
-end-to-end chain verified with no slack for 0 CpGs (0% of the feature space)
-
-round trip index -> hg19 position agrees with the manifest: 38431 / 38431
+Model CpGs with unique probes, GRCh38 intervals, hg19 positions and atlas indices: 38,431
+HM450.hg38.CpGs.txt | probe and GRCh38 interval: 38,431 / 38,431
+HM450.hg38.manifest.tsv.gz | probe and GRCh38 interval: 38,430 / 38,431
+  cg13672638 | model: chr9, 105522810, 105522812 | reference: chr14, 35685145, 35685147
+HM450.hg19.manifest.tsv.gz | probe and hg19 C position (CpG_beg + 1): 38,431 / 38,431
+cpg_index_hg19.tsv.gz | atlas index and hg19 C position: 38,431 / 38,431
+End-to-end exact matches: 38,430 / 38,431 (99.9974%)

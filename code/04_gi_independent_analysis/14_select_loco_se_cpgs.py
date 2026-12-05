@@ -1,9 +1,7 @@
 #!/usr/bin/env python
-# Original: 230c_se_loco_select.py. Role: select loco se cpgs.
-"""Re-select each SE's CpGs once per leave-one-cohort-out fold (SE version of 200c_).
+"""Select each SE's CpGs in the three training cohorts of each held-out fold.
 
-Four cohorts, so each fold selects from three. 200c_ required sign agreement in 3 of 4
-training cohorts (at most one dissent); the same rule here is 2 of 3.
+The default sign-consistency threshold requires agreement in two of the three cohorts.
 
 Usage: 14_select_loco_se_cpgs.py [--dmp DIR] [--out DIR]
 Writes <out>/fold_<cohort>.tsv.gz (module, CpG, sign) and <out>/cpgs.txt
@@ -15,7 +13,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
 COHORTS = ["COADREAD", "ESCA", "STAD", "PAAD"]
 N = {"COADREAD": 369, "ESCA": 184, "STAD": 372, "PAAD": 178}
 

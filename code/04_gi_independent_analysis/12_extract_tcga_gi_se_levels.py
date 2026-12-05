@@ -1,25 +1,16 @@
 #!/usr/bin/env python
-# Original: 230a_se_levels.py. Role: extract tcga gi se levels.
 """Spatial ecotype (SE) abundances for the TCGA GI tumours, from the paper itself.
 
-Figure 7 asked whether within-lineage programme USAGE can be read from methylation. Liquid
-EcoTyper reads SE ABUNDANCE, a cross-lineage cell-composition quantity. This series reruns
-the Figure 7 chain with SE abundance as the target so the two can be compared.
-
-The bulk deconvolution matrix was withdrawn from SpatialEcoTyper 1.0.5 ("Restrict the use
-of deconvolution model"), so nothing is re-deconvolved here. Supplementary Table 13 of
-Zhang, Brown, Usmani et al. (Nature 2026) gives the authors own SE1-SE9 abundances for
-7,076 TCGA tumours; those are used as they are. LIHC is not in that table, so the SE runs
-use four cohorts (COADREAD, ESCA, STAD, PAAD) instead of five.
-
-Writes ~/GWAS/out/MCP/se/se_levels.tsv  (expression sample_id x "se:SE1".."se:SE9")
+Supplementary Table 13 of Zhang, Brown, Usmani et al. (Nature 2026) gives SE1–SE9
+abundances for 7,076 TCGA tumours. Match those values to primary tumour sample IDs
+in COADREAD, ESCA, STAD and PAAD. Write se_levels.tsv in GI_SE_DIR.
 """
 import os
 
 import pandas as pd
 
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
 
 es = pd.read_csv(os.path.join(TC, "expr_samples.tsv"), sep="\t")
 s13 = pd.read_csv(os.path.join(SE, "tcga_se_abundance_S13.tsv"), sep="\t")

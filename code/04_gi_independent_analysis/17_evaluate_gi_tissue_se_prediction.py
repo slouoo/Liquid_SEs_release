@@ -1,28 +1,14 @@
 #!/usr/bin/env python
-# Original: 230e_se_tissue.py. Role: evaluate gi tissue se prediction.
-"""Tissue level: how well does 450K methylation predict SE abundance, and how much of it
-is cell composition? (SE version of 202_cpg_model.py + 09_compute_cell_composition_scores.py.)
+"""Predict GI tissue SE abundance from 450K methylation in held-out cohorts.
 
-For each target (SE abundance, or a Figure 7 module for comparison) and leaving one cohort
-out, the same ridge as 202_/215c_ (2,000 in-fold features by |Spearman|) is fitted against:
-
-  raw            the cohort-centred target as it is
-  purity_resid   the target with InfiniumPurify regressed out within cohort
-  comp_resid     the target with all 66 composition scores regressed out within cohort
-  comp_resid_pc  the same with the 10 leading composition PCs (the Figure 7 setting)
-
-and two baselines that read no target-selected CpG at all:
-
-  purity_only    |Spearman| of purity with the target
-  comp_only      leave-one-cohort-out ridge on the 66 composition scores alone
-
-Figure 7 judged modules against the artefact family. SE abundance is a composition
-quantity by construction, so the artefact family is the wrong yardstick here; the
-composition-only model is the right one. If comp_only ~ raw, the CpG model is reading
-composition and nothing more.
+The CpG model selects 2,000 features by absolute Spearman correlation within
+each training fold and fits ridge regression. Targets are cohort-centred (raw)
+or adjusted within cohort for InfiniumPurify (purity_resid), 66 composition
+scores (comp_resid) or their ten leading PCs (comp_resid_pc). The purity_only
+and comp_only baselines use purity and composition scores, respectively.
 
 Usage: 17_evaluate_gi_tissue_se_prediction.py --levels L --beta B --tag T [--families f1,f2]
-Writes ~/GWAS/out/MCP/se/tissue_<tag>.tsv
+Writes results/gi/se/tissue_<tag>.tsv
 """
 import argparse
 import os
@@ -34,12 +20,13 @@ from scipy.stats import rankdata
 from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 
-PUR = os.path.expanduser("~/KnowledgeBase/Firehose_Methylation/InfiniumPurify")
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-CM = os.path.expanduser("~/GWAS/out/MCP/comp")
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
+PUR = os.environ.get("INFINIUM_PURITY_DIR", os.path.join(
+    os.environ.get("TCGA_FIREHOSE_DIR", "data/Firehose"), "Firehose_Methylation", "InfiniumPurify"))
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+CM = os.environ.get("GI_COMPOSITION_DIR", "results/gi/comp")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
 COHORTS = ["COADREAD", "ESCA", "STAD", "PAAD"]
-PURE = {"COADREAD": "COAD", "ESCA": "ESCA", "STAD": "STAD", "PAAD": "PAAD"}
+PURITY_CANCERS = ("COAD", "READ", "ESCA", "STAD", "PAAD")
 NFEAT = 2000
 NPC = 10
 ALPHAS = np.logspace(0, 5, 12)
@@ -66,7 +53,7 @@ print(f"{len(cols):,} tumours in {coh.nunique()} cohorts; {SB.shape[0]:,} CpGs; 
       f"{lev.shape[1]} targets; {C.shape[1]} composition scores", flush=True)
 
 pur = {}
-for g, p in PURE.items():
+for p in PURITY_CANCERS:
     t = pd.read_csv(os.path.join(PUR, f"{p}.txt"), sep="\t")
     for sn, v in zip(t["SampleName"], t["Purity_InfiniumPurify"]):
         pur["-".join(str(sn).split("-")[:3])] = pd.to_numeric(v, errors="coerce")

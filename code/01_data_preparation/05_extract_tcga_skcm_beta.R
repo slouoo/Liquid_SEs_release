@@ -7,12 +7,13 @@
 # Liquid EcoTyper on the same cohort (TCGA SKCM, 461 tumours, 346 train / 115 test), so
 # using it here keeps the tumour compartment inside the model's training distribution.
 #
-# Writes ~/Liquid_SEs/results/03_tcga_skcm/:
+# Writes to results/03_tcga_skcm/ under the project root.
 #   skcm_model_beta.tsv.gz   probe x tumour (15-char barcode), NA kept
 #   skcm_samples.tsv         barcode, purity (InfiniumPurify), SE1-SE9 (S13), NA fraction
 suppressPackageStartupMessages(library(data.table))
-ROOT <- path.expand("~/Liquid_SEs")
-KB   <- path.expand("~/KnowledgeBase/Firehose_Methylation")
+ROOT <- path.expand(Sys.getenv("LIQUID_SES_ROOT", "~/Liquid_SEs"))
+KB   <- path.expand(Sys.getenv("LIQUID_SES_FIREHOSE_METHYLATION_DIR",
+                               file.path(ROOT, "data", "Firehose", "Firehose_Methylation")))
 OUT  <- file.path(ROOT, "results", "03_tcga_skcm")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 
@@ -30,7 +31,8 @@ colnames(M) <- st$key
 cat(sprintf("%d of %d model CpGs on the array; %d tumours (TP %d, TM %d)\n",
             nrow(M), nrow(feat), ncol(M), sum(st$TypeID == "TP"), sum(st$TypeID == "TM")))
 
-xl <- path.expand("~/GWAS/out/MCP/se/tcga_se_abundance_S13.tsv")
+xl <- path.expand(Sys.getenv("LIQUID_SES_S13_TSV",
+                             file.path(ROOT, "results", "gi", "se", "tcga_se_abundance_S13.tsv")))
 s13 <- fread(xl)[Cancer == "SKCM"]
 keep <- intersect(colnames(M), s13$Sample)
 cat(sprintf("%d SKCM tumours in Supplementary Table 13; %d with 450K\n", nrow(s13), length(keep)))

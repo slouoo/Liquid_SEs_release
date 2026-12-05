@@ -1,13 +1,8 @@
 #!/usr/bin/env python
-# Original: 215a_marker_probes.py. Role: select composition marker probes.
-"""Map CellMethMarker custom markers onto array probes, and see what we already hold.
+"""Map CellMethMarker regions to HM450 and EPIC probes for cell-composition scoring.
 
-The composition question needs, per sample, a score for each cell type. The markers give
-the regions; the arrays give the measurements. This counts how many array probes fall inside
-each cell type's markers, and - the decision that saves two hours of downloading - how many
-of those probes are already in the TCGA and CPTAC matrices we extracted for the module work.
-
-Writes ~/GWAS/out/MCP/comp/marker_probes.tsv (probe, cell_type, direction).
+Also count marker probes represented in the TCGA and CPTAC methylation matrices.
+Writes marker_probes.tsv and marker_probe_counts.tsv in GI_COMPOSITION_DIR.
 """
 import gzip
 import os
@@ -16,11 +11,11 @@ from collections import defaultdict
 import numpy as np
 import pandas as pd
 
-CMM = "/data/projectData/GeneomeBrowserData/RRBS/DownloadData"
-GI = os.path.expanduser("~/Mscore/GI")
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-CP = os.path.expanduser("~/GWAS/data/CPTAC")
-OUT = os.path.expanduser("~/GWAS/out/MCP/comp")
+CMM = os.environ.get("CELLMETHMARKER_DIR", "data/CellMethMarker")
+GI = os.environ.get("GI_PANEL_DIR", "data/gi_panel")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+CP = os.environ.get("GI_CPTAC_DIR", "data/CPTAC")
+OUT = os.environ.get("GI_COMPOSITION_DIR", "results/gi/comp")
 os.makedirs(OUT, exist_ok=True)
 
 m = pd.read_csv(os.path.join(CMM, "custom_markers(update_20260623).csv"),

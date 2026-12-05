@@ -4,11 +4,21 @@ These scripts produce the three tables that Extended Data Fig. 2 is drawn from
 (`../../data/tissue_se.tsv`, `wgbs_dilution.tsv`, `panel_dilution.tsv`) and the
 plasma-versus-ctDNA numbers behind Extended Data Fig. 1 and the opening paragraph.
 
-They were written for a separate project and run on its directory layout
-(`~/GWAS/Analysis` for code, `~/GWAS/out/MCP/...` for outputs, `~/KnowledgeBase` for the
-TCGA Firehose data). They are provided with updated filenames, so paths inside them refer to
-that layout rather than to this folder. Nothing in the main figures depends on them: Fig. 1
-and Fig. 2 come from `../05_figures/generate_figures_and_source_data.py` and the web-server outputs.
+Run the scripts from the repository root. The following environment variables override the default directories.
+
+| Variable | Default | Contents |
+|---|---|---|
+| `GI_TCGA_DIR` | `results/gi/tcga` | TCGA expression, sample IDs and derived matrices |
+| `GI_COMPOSITION_DIR` | `results/gi/comp` | Marker probes, beta matrices and composition scores |
+| `GI_SE_DIR` | `results/gi/se` | SE targets, analysis outputs and pipeline logs |
+| `TCGA_FIREHOSE_DIR` | `data/Firehose` | Firehose_Expression and Firehose_Methylation |
+| `INFINIUM_PURITY_DIR` | `Firehose_Methylation/InfiniumPurify` under `TCGA_FIREHOSE_DIR` | Per-cancer purity files, including both COAD.txt and READ.txt |
+| `GI_PANEL_DIR` | `data/gi_panel` | Panel design, plasma profiles and array manifests |
+| `GI_ATLAS_DIR` | `data/MethAtlas` | Atlas reference files and extracted matrices |
+| `HG19_CPG_BED` | `data/ref/hg19_CpG.gz` | Source hg19 CpG index |
+| `CELLMETHMARKER_DIR`, `GI_CPTAC_DIR`, `GI_SORTED_BLOOD_DIR` | `data/CellMethMarker`, `data/CPTAC`, `data/SortedBlood` | Marker regions, CPTAC methylation and sorted-blood profiles |
+
+Steps 21–22 read the published workbook in `data/`. Set `LIQUID_SE_TABLES` to use a different copy. Step 16 uses `Rscript` and `python` on PATH, with overrides `RSCRIPT` and `PYTHON`.
 
 ## Order
 
@@ -32,7 +42,7 @@ and Fig. 2 come from `../05_figures/generate_figures_and_source_data.py` and the
 
 ## Data these scripts need, which is not in this folder
 
-- TCGA Firehose 450K and expression, and InfiniumPurify estimates (`~/KnowledgeBase`).
+- TCGA Firehose 450K and expression, and InfiniumPurify estimates (`TCGA_FIREHOSE_DIR`).
 - The methylation capture-panel plasma cohort GSE149438, used for the 46 healthy plasma
   samples in Extended Data Fig. 2c.
 - CellMethMarker cell-type marker regions, and the sorted leukocyte subsets of GSE167998.

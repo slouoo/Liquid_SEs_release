@@ -1,13 +1,12 @@
 #!/usr/bin/env Rscript
-# Original: 203b_tcga_region_beta.R. Role: extract tcga gi panel region beta.
 # Average each cohort's 450K betas into the gitBS panel regions.
 #
 # Regions carrying a single probe are dropped: one probe is not a region's methylation and
 # the plasma side measures every CpG in the region, so a single-probe region would compare
 # two different quantities.
 suppressPackageStartupMessages(library(data.table))
-KB <- path.expand("~/KnowledgeBase")
-TC <- path.expand("~/GWAS/out/MCP/tcga")
+KB <- Sys.getenv("TCGA_FIREHOSE_DIR", "data/Firehose")
+TC <- Sys.getenv("GI_TCGA_DIR", "results/gi/tcga")
 COHORTS <- c("COADREAD", "ESCA", "STAD", "LIHC", "PAAD")
 MIN_PROBES <- 2
 

@@ -1,12 +1,11 @@
 #!/usr/bin/env python
-# Original: 203a_probe_to_region.py. Role: map 450k probes to panel regions.
 """Map every HM450 probe onto a gitBS panel region, so array and capture data can meet.
 
 TCGA is 450K beta per probe; the GI plasma data is mHapSuite's mean methylation per capture
 region. Neither can be converted into the other, but both can be averaged into the same
 67,832 panel regions, and that is the only space a mixture of the two makes sense in.
 
-Writes ~/GWAS/out/MCP/tcga/probe_to_region.tsv (probe, region_index).
+Writes results/gi/tcga/probe_to_region.tsv (probe, region_index).
 """
 import gzip
 import os
@@ -15,8 +14,8 @@ from collections import defaultdict
 import numpy as np
 import pandas as pd
 
-GI = os.path.expanduser("~/Mscore/GI")
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
+GI = os.environ.get("GI_PANEL_DIR", "data/gi_panel")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
 
 bed = pd.read_csv(os.path.join(GI, "gitBS_design_region_hg19.bed"), sep="\t",
                   header=None, names=["chr", "start", "end"])

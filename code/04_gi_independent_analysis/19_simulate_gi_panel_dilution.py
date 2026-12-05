@@ -1,14 +1,10 @@
 #!/usr/bin/env python
-# Original: 230g_se_panel_dilution.py. Role: simulate gi panel dilution.
-"""Panel dilution with SE targets (SE version of 203c_dilution.py).
+"""Dilute GI tumour methylation into 46 GSE149438 healthy plasma profiles.
 
-Identical to 203c_ - TCGA tumours mixed into the 46 real healthy plasma samples of
-GSE149438 in the gitBS panel region space, binomial redraw at the healthy samples' own
-coverage, leave-one-cohort-out ridge with 2,000 in-fold features, pure and matched training -
-except that the targets come from all_targets.tsv (18_build_gi_residual_targets.py) and the folds run over
-the four cohorts the SE table covers.
-
-Writes ~/GWAS/out/MCP/se/panel_dilution.tsv
+Mix in gitBS capture-panel regions and redraw at each plasma sample's observed
+coverage. Fit leave-one-cohort-out ridge models with 2,000 training-fold
+features to the targets from 18_build_gi_residual_targets.py, using pure-tumour
+or fraction-matched training. Write panel_dilution.tsv in GI_SE_DIR.
 """
 import argparse
 import os
@@ -19,9 +15,9 @@ from scipy import stats
 from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 
-GI = os.path.expanduser("~/Mscore/GI")
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
+GI = os.environ.get("GI_PANEL_DIR", "data/gi_panel")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
 COHORTS = ["COADREAD", "ESCA", "STAD", "PAAD"]
 
 ap = argparse.ArgumentParser()

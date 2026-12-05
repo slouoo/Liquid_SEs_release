@@ -1,23 +1,22 @@
 #!/usr/bin/env python
-# Original: 230f_targets.py. Role: build gi residual targets.
 """One target table for the dilution runs, on the four cohorts the SE table covers.
 
   se:SEk          SE abundance as published (Supplementary Table 13)
   se_cres:SEk     the same with the 10 leading composition PCs regressed out within cohort,
                   i.e. the part of SE abundance that cell composition does not explain
-  biological:CMk  Figure 7 modules, restricted to the same tumours so the two are
-  artefact:CMk    compared on identical samples and folds
+  biological:CMk  biological programme scores on the same tumours and folds
+  artefact:CMk    artefact-control programme scores on the same tumours and folds
 
-Writes ~/GWAS/out/MCP/se/all_targets.tsv
+Writes results/gi/se/all_targets.tsv
 """
 import os
 
 import numpy as np
 import pandas as pd
 
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-CM = os.path.expanduser("~/GWAS/out/MCP/comp")
-SE = os.path.expanduser("~/GWAS/out/MCP/se")
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+CM = os.environ.get("GI_COMPOSITION_DIR", "results/gi/comp")
+SE = os.environ.get("GI_SE_DIR", "results/gi/se")
 COHORTS = ["COADREAD", "ESCA", "STAD", "PAAD"]
 NPC = 10
 

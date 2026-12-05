@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# Original: clustering.py. Role: assess cpg clustering noise.
 """How much does beta-level mixing understate the noise in a CpG-set score?
 
 Per CpG, mixing beta values and then redrawing Binomial(d, beta_mix) is exactly the
@@ -25,7 +24,7 @@ for q in (10, 25, 50, 75, 90):
 print("\nshare of model CpGs within %d bp of the next one: %.1f%%"
       % (READ, 100 * (d < READ).mean()))
 
-# cluster the CpGs into groups that could be covered by one fragment
+# Link consecutive CpGs less than one fragment length apart within each chromosome.
 f["newgrp"] = (f.groupby("chr_hg38")["start_hg38"].diff().fillna(1e9) >= READ)
 f["grp"] = f["newgrp"].cumsum()
 sz = f.groupby("grp").size()
@@ -35,11 +34,18 @@ print("  cluster size distribution: %s"
 print("  CpGs that are alone in their cluster: %.1f%%" % (100 * (sz == 1).reindex(
     f["grp"]).mean()))
 
-# effect on a 450-CpG set score: how much slower does noise fall?
+# Scaling the full-space cluster count to m assumes the same clustering density.
 m = 450
-n_eff_frac = sz.size / sz.sum()          # fraction of independent units among all CpGs
-print("\nif a 450-CpG set were drawn at random from this space, the expected number of")
-print("independent fragments covering it is about %.0f, against %d CpGs,"
-      % (m * n_eff_frac, m))
-print("so the noise in a set score is understated by a factor of about %.2f"
-      % np.sqrt(1 / n_eff_frac))
+n_total = int(sz.sum())
+n_eff = m * len(sz) / n_total
+print(f"\nA {m}-CpG set with the clustering density of the full {n_total:,}-CpG space:")
+print(f"  n_eff = m * n_clusters / n_total = {n_eff:.1f}; SD inflation = {np.sqrt(m / n_eff):.3f}×")
+
+# For a uniform sample without replacement, each selected pair has the same
+# probability of sharing a cluster. Assume equal CpG variances and perfect
+# within-cluster correlation to bound the variance of the unweighted set mean.
+p_same = (sz * (sz - 1)).sum() / (n_total * (n_total - 1))
+expected_pairs = m * (m - 1) / 2 * p_same
+variance_factor = 1 + (m - 1) * p_same
+print(f"Uniform random {m}-CpG subset: {expected_pairs:.2f} expected same-cluster pairs.")
+print(f"  Pairwise variance inflation = {variance_factor:.2f}×; SD inflation = {np.sqrt(variance_factor):.4f}×.")

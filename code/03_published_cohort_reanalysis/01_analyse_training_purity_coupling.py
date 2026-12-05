@@ -31,7 +31,3 @@ print("  " + "  ".join("%s %.0f%%" % (k, 100 * x) for k, x in v.items()))
 print("  median %.0f%%, max %.0f%% (%s)"
       % (100 * np.median(list(v.values())), 100 * max(v.values()),
          max(v, key=v.get)))
-
-# and what the model outputs for pure background versus pure tumour
-y = pd.read_csv("data/../results/05_web_runs/LSE_C_results.tsv", sep="\t", index_col=0) \
-    if False else None

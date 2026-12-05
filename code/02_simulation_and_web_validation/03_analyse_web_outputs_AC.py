@@ -12,12 +12,12 @@ so "how big" means "how big compared with what separated responders from non-res
 
 A1  synthetic plasma, no tumour: SE level against lymphocyte share r.
 A2  real healthy cfDNA, no tumour: change in SE level per spike of lymphocyte or
-    granulocyte DNA, within donor; and the spread between the 22 healthy donors.
+    granulocyte DNA, within donor; and the spread between the 23 healthy donors.
 C   40 SKCM tumours diluted into healthy cfDNA: does the plasma output track the tumour
     (its Table 13 SE abundance, or the model's own reading of the pure tumour), the
     tumour fraction, or the background?
 
-Writes ~/Liquid_SEs/results/05_web_runs/analysis/*.tsv and prints a summary.
+Writes results/05_web_runs/analysis/*.tsv under the project root and prints a summary.
 """
 import os
 
@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-ROOT = os.path.expanduser("~/Liquid_SEs")
+ROOT = os.path.expanduser(os.environ.get("LIQUID_SES_ROOT", "~/Liquid_SEs"))
 W = os.path.join(ROOT, "results", "05_web_runs")
 OUT = os.path.join(W, "analysis")
 os.makedirs(OUT, exist_ok=True)
@@ -46,7 +46,10 @@ dC = pd.read_csv(os.path.join(ROOT, "results", "04_inputs", "design_C.tsv"), sep
 assert A.index.isin(dA.index).all() and C.index.isin(dC.index).all()
 
 # reference: the paper's 88 melanoma plasma samples
-s26 = pd.read_csv(os.path.expanduser("~/GWAS/out/MCP/se/liquid_se_ctdna_S26.tsv"), sep="\t")
+S26_PATH = os.path.expanduser(os.environ.get(
+    "LIQUID_SES_S26_TSV", os.path.join(ROOT, "results", "gi", "se", "liquid_se_ctdna_S26.tsv")
+))
+s26 = pd.read_csv(S26_PATH, sep="\t")
 ref = s26[SEs].apply(pd.to_numeric, errors="coerce")
 ref_sd = ref.std()
 print("paper plasma (n=88): mean / SD of liquid SE levels")
@@ -91,11 +94,11 @@ spread = pd.DataFrame({"healthy_sd": base.std(), "patient_sd": ref_sd,
                        "healthy_mean": base.mean(), "patient_mean": ref.mean()})
 spread["healthy_sd_over_patient_sd"] = spread["healthy_sd"] / spread["patient_sd"]
 spread.to_csv(os.path.join(OUT, "A2_healthy_spread.tsv"), sep="\t")
-print("\nspread between 22 healthy donors (no tumour) vs between the paper's 88 patients:")
+print(f"\nspread between {len(base)} healthy donors (no tumour) vs between the paper's 88 patients:")
 print(spread.round(4).to_string())
 
 # ---- C --------------------------------------------------------------------------
-c = C.join(dC[["tumour", "tumour_frac", "background"] + [f"S{s}" if False else s for s in []]])
+c = C.join(dC[["tumour", "tumour_frac", "background"]])
 c = c.join(dC[[f"SE{i}" for i in (1, 2, 3, 4, 5, 7, 8, 9)]].add_prefix("truth_"))
 pure = c[(c["tumour_frac"] == 1.0)].set_index("tumour")[SEs]
 rows = []

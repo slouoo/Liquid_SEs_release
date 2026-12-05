@@ -25,14 +25,13 @@ threshold, roughly 86 times denser.
 The better route is not these files but calling 450K-compatible markers from the same
 public atlas, so the markers are chosen where the array measures:
 
-1. Read the GSE186458 hg19 .beta files at all 485,577 HM450 probe positions, the same
-   operation as `code/03b_extract_atlas.py` with the full probe set rather than the
-   38,431 model CpGs. On ScienceIsland the .beta files are already in
-   `~/Liquid_SEs/data/atlas/beta_hg19` (252 complete files).
-2. Call one-versus-rest hypomethylated markers per cell type with the rule already used
-   for the 12 leukocyte subsets, in `code/gi_analysis/220a_subset_markers.py`.
-3. Extract those probes for the TCGA gastrointestinal cohorts, as
-   `code/gi_analysis/215b_tcga_marker_beta.R` does, and rerun
-   `code/gi_analysis/230e_se_tissue.py`.
+1. Read the GSE186458 hg19 .beta files at all 485,577 HM450 probe positions.
+   Adapt `code/01_data_preparation/06_extract_loyfer_atlas_beta.py` to use a full-array
+   feature table and pass the atlas directory with `--beta-dir`.
+2. Call one-versus-rest hypomethylated markers per cell type using the rule applied
+   to the 12 leukocyte subsets in `code/04_gi_independent_analysis/10_select_subset_marker_probes.py`.
+3. Extract the probes for the TCGA gastrointestinal cohorts with
+   `code/04_gi_independent_analysis/08_extract_tcga_gi_marker_beta.R`, then rerun
+   `code/04_gi_independent_analysis/17_evaluate_gi_tissue_se_prediction.py` with the resulting composition scores.
 
 Estimated at two to three hours of compute, most of it in step 3.

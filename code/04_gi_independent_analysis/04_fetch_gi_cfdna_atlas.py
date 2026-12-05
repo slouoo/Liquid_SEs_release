@@ -1,19 +1,12 @@
 #!/usr/bin/env python
-# Original: 206_fetch_atlas.py. Role: fetch gi cfdna atlas.
-"""Fetch the atlas cell types we need, keeping only our CpGs.
+"""Fetch GSE186458 reference cell types and retain methylation at the selected probes.
 
-A .beta file is 56 MB of uint8 pairs over all 28.2 million hg19 CpGs; we want 32,841 of
-them. Rather than keep 6 GB of atlas on disk, each sample is downloaded, sampled at those
-positions, and deleted. NCBI gives this machine ~50 KB/s per connection, so the download
-itself goes through 01_download_parallel_helper.sh with twelve ranges in flight.
+Each hg19 .beta file contains methylated and total counts over 28.2 million CpGs.
+The downloader retrieves one sample at a time. Its counts at the target CpGs
+are retained before the downloaded file is deleted. The reference includes
+blood, stromal and epithelial populations for the GI analyses.
 
-Cell types are chosen to cover three things: the lineages the modules are built from
-(T, B, myeloid, fibroblast, endothelium), a pericyte stand-in (smooth muscle - the atlas has
-no pericyte, and vSMC is its closest relative), and enough of the rest of the body that
-"which cell type does this signature point at" has alternatives to point at. The GI
-epithelia are in because the artefact family's Doublet-Epithelial modules predict them.
-
-Writes ~/GWAS/data/MethAtlas/atlas_beta.tsv.gz and atlas_cov.tsv.gz (CpG x sample).
+Writes atlas_beta.tsv.gz and atlas_cov.tsv.gz (CpG by sample) in GI_ATLAS_DIR.
 """
 import os
 import subprocess
@@ -22,7 +15,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-MA = os.path.expanduser("~/GWAS/data/MethAtlas")
+MA = os.environ.get("GI_ATLAS_DIR", "data/MethAtlas")
 PGET = os.path.join(os.path.dirname(__file__), "01_download_parallel_helper.sh")
 N_REP = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 

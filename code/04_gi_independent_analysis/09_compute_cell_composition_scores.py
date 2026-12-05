@@ -1,26 +1,12 @@
 #!/usr/bin/env python
-# Original: 215c_composition_test.py. Role: compute cell composition scores.
-"""Does a module carry anything once the whole cell composition is taken out?
+"""Calculate composition scores from methylation at cell-type marker probes.
 
-Every methylation result so far controls one number, tumour purity. 201_ showed the averaged
-signature is 80% purity; 202_ showed a trained model survives purity; CPTAC then showed the
-modules look like general immune infiltration. Purity cannot separate those two readings,
-because purity is one scalar and infiltration has many directions.
+For each sample, score each cell type by the negative mean methylation of its
+hypomethylated marker probes. Include GSE167998 leukocyte subsets when available.
+Compare leave-one-cohort-out predictions before and after adjusting the targets
+for InfiniumPurify or cell composition.
 
-CellMethMarker supplies the directions. Each of its 55 cell and tissue types has a set of
-hypomethylated marker regions; the mean methylation over a cell type's own markers falls as
-that cell type's share of the sample rises, so minus that mean is a composition score. With
-55 of them the question becomes answerable: fit the module level from methylation, leaving
-one cohort out, against three targets -
-
-  raw           the module level as it is
-  purity        the level with InfiniumPurify regressed out          (what 202_ did)
-  composition   the level with all 55 composition scores regressed out
-
-The probes are disjoint by construction: the model reads the 60,344 module-associated probes,
-the composition scores read the 82,884 marker probes.
-
-Writes ~/GWAS/out/MCP/comp/: composition_scores.tsv, composition_test.tsv
+Writes composition_scores.tsv and composition_test[TAG].tsv in GI_COMPOSITION_DIR.
 """
 import os
 
@@ -31,12 +17,12 @@ from scipy.stats import rankdata
 from sklearn.linear_model import RidgeCV
 from sklearn.preprocessing import StandardScaler
 
-KB = os.path.expanduser("~/KnowledgeBase/Firehose_Methylation/InfiniumPurify")
-TC = os.path.expanduser("~/GWAS/out/MCP/tcga")
-CM = os.path.expanduser("~/GWAS/out/MCP/comp")
+KB = os.environ.get("INFINIUM_PURITY_DIR", os.path.join(
+    os.environ.get("TCGA_FIREHOSE_DIR", "data/Firehose"), "Firehose_Methylation", "InfiniumPurify"))
+TC = os.environ.get("GI_TCGA_DIR", "results/gi/tcga")
+CM = os.environ.get("GI_COMPOSITION_DIR", "results/gi/comp")
 COHORTS = ["COADREAD", "ESCA", "STAD", "LIHC", "PAAD"]
-PURE = {"COADREAD": "COAD", "ESCA": "ESCA", "STAD": "STAD", "LIHC": "LIHC",
-        "PAAD": "PAAD"}
+PURITY_CANCERS = ("COAD", "READ", "ESCA", "STAD", "LIHC", "PAAD")
 MIN_PROBES = 30
 NFEAT = 2000
 
@@ -53,7 +39,7 @@ print(f"{len(cols):,} tumours; {MB.shape[0]:,} marker probes, "
       f"{len(MB.index.intersection(SB.index)):,}", flush=True)
 
 pur = {}
-for g, p in PURE.items():
+for p in PURITY_CANCERS:
     f = os.path.join(KB, f"{p}.txt")
     if not os.path.exists(f):
         continue

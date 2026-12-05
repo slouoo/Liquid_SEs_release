@@ -1,15 +1,12 @@
 #!/usr/bin/env Rscript
-# Original: 199a_tcga_export_expr.R. Role: export tcga gi expression.
 # Export the GI Firehose expression cohorts so the Python side can work on them.
 #
-# The exchange format is a gzipped TSV rather than parquet: the R arrow build on this
-# machine cannot write it (its C++ library is broken), the same reason 146a_ does its
-# aggregation in Python.
+# Expression matrices are exported as gzipped TSV files.
 #
 # COADREAD is exported and COAD/READ are not, so a patient cannot enter twice.
 suppressPackageStartupMessages(library(data.table))
-KB  <- path.expand("~/KnowledgeBase")
-OUT <- path.expand("~/GWAS/out/MCP/tcga")
+KB  <- Sys.getenv("TCGA_FIREHOSE_DIR", "data/Firehose")
+OUT <- Sys.getenv("GI_TCGA_DIR", "results/gi/tcga")
 dir.create(OUT, recursive = TRUE, showWarnings = FALSE)
 COHORTS <- c("COADREAD", "ESCA", "STAD", "LIHC", "PAAD")
 
