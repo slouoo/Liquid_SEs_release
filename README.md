@@ -13,7 +13,7 @@ pip install numpy pandas scipy matplotlib openpyxl
 python code/05_figures/generate_figures_and_source_data.py
 ```
 
-The script writes six PDF/PNG figure pairs (including Supplementary Fig. 1) to `figures/` and 18 CSVs, the unformatted 18-sheet `Source_Data.xlsx` workbook and `numbers.json` (the quoted analysis numbers) to `source_data/`. It also runs the depth, donor-comparison and SE7 residual analyses and the Cohort 2 and Cohort 4 checks behind Supplementary Fig. 1.
+The script writes six PDF/PNG figure pairs (including Supplementary Fig. 1) to `figures/` and 16 CSVs, the unformatted 16-sheet `Source_Data.xlsx` workbook and `numbers.json` (the quoted analysis numbers) to `source_data/`. It also runs the depth, donor-comparison and SE7 residual analyses and the Cohort 2 check behind Supplementary Fig. 1.
 
 ## Contents
 
@@ -23,15 +23,13 @@ The script writes six PDF/PNG figure pairs (including Supplementary Fig. 1) to `
 - The independent GI pipeline documents its TCGA workflow and external inputs. [GI pipeline README](code/04_gi_independent_analysis/README.md)
 - `code/05_figures/` contains the figure generator. `figures/` holds its PDF and PNG exports, `source_data/` holds the CSVs and workbook, and `logs/` holds the original analysis logs.
 
-The generator produces Supplementary Fig. 1 (Cohort 2 within-patient concordance and Cohort 4 sampling-timing audit) with panel data in `source_data/SF1*.csv`. The WashU audit links Table S20 timing and response to Table S26 scores and Table S17 membership. Pre-ICI indicates timing relative to the indexed therapy, including patients with prior immunotherapy.
+The generator produces Supplementary Fig. 1 (Cohort 2 healthy-template alignment and plasma PC1 residual analysis) with panel data in `source_data/SF1a_healthy_template_corr.csv` and `source_data/SF1b_cohort2_pc1_residual.csv`.
 
 ## Key findings
 
 Plasma SE7 and SE8 track tumour fraction and respond to lymphocyte DNA in tumour-free plasma. At 2% tumour DNA, a 20% lymphocyte spike shifted SE7 and SE8 by 0.76 and 1.14 patient SDs, respectively, compared with spreads of 0.21 and 0.28 SDs across 40 tumours. All eight SEs changed with dilution in directions consistent with the clinical ctDNA associations. In 1,096 gastrointestinal tumours, composition scores predicted SE abundance with median ρ = 0.51 versus 0.40 for SE-selected CpGs. At 5% tumour DNA and 30× depth, median tracking of the composition-adjusted signal was ρ = 0.01.
 
-In the 15 Cohort 2 pairs, seven of eight SEs correlate across patients, yet within-patient plasma–Visium profile concordance has median ρ = −0.024. For the 88 published melanoma plasma profiles versus the pure healthy cfDNA template, median ρ = 0.952 (IQR 0.881–0.976).
-
-Cohort 4 (WashU) included four on-treatment collections (WU1609, WU2130, WU2356 and WU2204) and eight patients shared with Cohort 2. Among the six pre-ICI patients (3 DCB, 3 NDB), SE7, SE8 and reversed SE4 gave AUCs of 0.67, 0.56 and 0.67 (exact P = 0.70, 1.00 and 0.70).
+In Cohort 2 (Table S18), tumour EM-seq profiles run through Liquid EcoTyper correlate negatively with the pure healthy cfDNA template (n = 19, median ρ = −0.48), whereas Cohort 2 plasma outputs remain locked to that template (n = 22, median ρ = 0.96; matching the 88 published melanoma plasma profiles in Table S26 at median ρ = 0.95, IQR 0.88–0.98). Across the 15 Visium-paired Cohort 2 samples, plasma PC1 explains 73% of variance (69% across all 22 plasma samples), and residualizing plasma SE ranks on plasma PC1 renders cross-patient tumour–plasma correlations non-significant for all four clinically highlighted ecotypes (SE7, SE8, SE4 and SE9; ρ = 0.07–0.49, all P ≥ 0.062).
 
 ## Data availability
 
@@ -78,6 +76,6 @@ The Zenodo deposit excludes the original atlas, the sorted EPIC leukocyte refere
 | **`03_published_cohort_reanalysis/`**<br>`01_analyse_training_purity_coupling.py` | Correlate melanoma SE abundance with tumour purity | `01` prints the correlations. The figure generator writes `training_labels_vs_purity.csv` (ED Fig. 1d). |
 | `02_analyse_se7_pc1_residual.py` | Evaluate SE7 and SE8 residuals using full and leave-one-SE-out PC1 | `se7_residual.csv` contains the **leave-one-SE-out** results (§1). The figure generator saves the **full-PC1** AUCs plotted in ED Fig. 1c under `auc_dcb` in `numbers.json`. |
 | **`04_gi_independent_analysis/`**<br>Steps `01–22` | Compare CpG and cell-composition models in 1,096 GI tumours and assess dilution. Steps `21–22` separately analyse published melanoma plasma cohorts. | The figure generator exports three panel CSVs from the upstream analyses: `17` → `ED2a_tissue.csv` (tissue), `20` → `ED2b_wgbs_dilution.csv` (WGBS), `19` → `ED2c_panel_dilution.csv` (capture panel). |
-| **`05_figures/`**<br>`generate_figures_and_source_data.py` | Generate figures and source data, including the Cohort 2 and 4 analyses | Figs. 1–2, ED Figs. 1–3 and Supplementary Fig. 1. Outputs include 18 CSVs, `Source_Data.xlsx` and `numbers.json`. |
+| **`05_figures/`**<br>`generate_figures_and_source_data.py` | Generate figures and source data, including the Cohort 2 analysis | Figs. 1–2, ED Figs. 1–3 and Supplementary Fig. 1. Outputs include 16 CSVs, `Source_Data.xlsx` and `numbers.json`. |
 
 **ED** denotes Extended Data. **§** refers to a Supplementary Methods section (plural **§§**). Scripts are under `code/`.

@@ -1,0 +1,130 @@
+group,sample,spearman_rho
+Cohort 2 tumour EM-seq,WU1384,-0.6428571428571429
+Cohort 2 tumour EM-seq,WU1609,-0.9285714285714287
+Cohort 2 tumour EM-seq,WU2109,-0.5714285714285715
+Cohort 2 tumour EM-seq,WU2130,0.30952380952380953
+Cohort 2 tumour EM-seq,WU2415,-0.9285714285714287
+Cohort 2 tumour EM-seq,WU1457,0.6904761904761906
+Cohort 2 tumour EM-seq,WU1340,-0.4285714285714286
+Cohort 2 tumour EM-seq,WU1373,-0.6666666666666669
+Cohort 2 tumour EM-seq,WU3049,-0.4761904761904762
+Cohort 2 tumour EM-seq,WU3244,-0.2142857142857143
+Cohort 2 tumour EM-seq,YUADD,-0.07142857142857144
+Cohort 2 tumour EM-seq,YUSTE,-0.4761904761904762
+Cohort 2 tumour EM-seq,WU1293,-0.14285714285714288
+Cohort 2 tumour EM-seq,WU1329,0.07142857142857144
+Cohort 2 tumour EM-seq,WU1646,-0.38095238095238104
+Cohort 2 tumour EM-seq,WU1824,-0.9285714285714287
+Cohort 2 tumour EM-seq,WU2356,0.9047619047619048
+Cohort 2 tumour EM-seq,YULAPE,-0.9285714285714287
+Cohort 2 tumour EM-seq,YUMAGIE,-0.8571428571428572
+Cohort 2 plasma EM-seq,WU1384,0.9523809523809524
+Cohort 2 plasma EM-seq,WU1609,0.5714285714285715
+Cohort 2 plasma EM-seq,WU2109,1.0
+Cohort 2 plasma EM-seq,WU2130,1.0
+Cohort 2 plasma EM-seq,WU2415,0.9761904761904763
+Cohort 2 plasma EM-seq,WU1457,0.9523809523809524
+Cohort 2 plasma EM-seq,WU1340,-0.3333333333333334
+Cohort 2 plasma EM-seq,WU1373,0.9761904761904763
+Cohort 2 plasma EM-seq,WU3049,1.0
+Cohort 2 plasma EM-seq,WU3244,0.9761904761904763
+Cohort 2 plasma EM-seq,YUADD,0.9761904761904763
+Cohort 2 plasma EM-seq,YUSTE,0.9285714285714287
+Cohort 2 plasma EM-seq,YUALT,0.9523809523809524
+Cohort 2 plasma EM-seq,YUBOISE,0.9761904761904763
+Cohort 2 plasma EM-seq,YUMAZO,0.9285714285714287
+Cohort 2 plasma EM-seq,WU1293,0.9047619047619048
+Cohort 2 plasma EM-seq,WU1329,1.0
+Cohort 2 plasma EM-seq,WU1646,0.8571428571428572
+Cohort 2 plasma EM-seq,WU1824,0.38095238095238104
+Cohort 2 plasma EM-seq,WU2356,1.0
+Cohort 2 plasma EM-seq,YULAPE,0.8333333333333335
+Cohort 2 plasma EM-seq,YUMAGIE,0.9761904761904763
+Published melanoma plasma (Table S26),YUHARP,-0.04761904761904763
+Published melanoma plasma (Table S26),YURADIO,0.9285714285714287
+Published melanoma plasma (Table S26),YUFUB,0.8571428571428572
+Published melanoma plasma (Table S26),YUTOPAZ,0.9761904761904763
+Published melanoma plasma (Table S26),YUMEDIC,0.9761904761904763
+Published melanoma plasma (Table S26),YUSAU,-0.9285714285714287
+Published melanoma plasma (Table S26),YUADD,0.9761904761904763
+Published melanoma plasma (Table S26),YURAISE,0.9285714285714287
+Published melanoma plasma (Table S26),YUFAVOR,0.7619047619047621
+Published melanoma plasma (Table S26),YUVILLE,0.6190476190476191
+Published melanoma plasma (Table S26),YUSERGE,0.523809523809524
+Published melanoma plasma (Table S26),YUDUCO,0.5000000000000001
+Published melanoma plasma (Table S26),YUKIVA,0.30952380952380953
+Published melanoma plasma (Table S26),YUVITZ,0.9523809523809524
+Published melanoma plasma (Table S26),YUCUSK,0.880952380952381
+Published melanoma plasma (Table S26),YUMUZEL,0.9761904761904763
+Published melanoma plasma (Table S26),YUFORUM,0.11904761904761905
+Published melanoma plasma (Table S26),YUNEXUS,-0.6666666666666669
+Published melanoma plasma (Table S26),YULAMB,0.9761904761904763
+Published melanoma plasma (Table S26),YUCARD,0.8095238095238096
+Published melanoma plasma (Table S26),YUKUW,0.9523809523809524
+Published melanoma plasma (Table S26),YUSTE,0.9285714285714287
+Published melanoma plasma (Table S26),YUTALO,0.30952380952380953
+Published melanoma plasma (Table S26),YUJADE,0.9523809523809524
+Published melanoma plasma (Table S26),YUFARM,0.9047619047619048
+Published melanoma plasma (Table S26),YUZAT,-0.2142857142857143
+Published melanoma plasma (Table S26),YUSAMIR,0.9523809523809524
+Published melanoma plasma (Table S26),YUPARIO,0.9761904761904763
+Published melanoma plasma (Table S26),YUVASI,-0.30952380952380953
+Published melanoma plasma (Table S26),YUMAGIE,0.9761904761904763
+Published melanoma plasma (Table S26),YUTHIP,1.0
+Published melanoma plasma (Table S26),YUBIFO,-0.4761904761904762
+Published melanoma plasma (Table S26),YUVAN,0.9523809523809524
+Published melanoma plasma (Table S26),YURIDA,1.0
+Published melanoma plasma (Table S26),YUGRAPH,0.9285714285714287
+Published melanoma plasma (Table S26),YUHEED,1.0
+Published melanoma plasma (Table S26),YUHIMO,0.9047619047619048
+Published melanoma plasma (Table S26),YUNOF,0.9523809523809524
+Published melanoma plasma (Table S26),YUPOGER,1.0
+Published melanoma plasma (Table S26),YUCONFE,1.0
+Published melanoma plasma (Table S26),YUPALUS,0.9047619047619048
+Published melanoma plasma (Table S26),YUAMPLE,0.9761904761904763
+Published melanoma plasma (Table S26),YUHONEY,0.9761904761904763
+Published melanoma plasma (Table S26),YUFURL,0.9285714285714287
+Published melanoma plasma (Table S26),YUNUVO,0.38095238095238104
+Published melanoma plasma (Table S26),YUMAZO,0.9285714285714287
+Published melanoma plasma (Table S26),YUCEVO,1.0
+Published melanoma plasma (Table S26),YUALT,0.9523809523809524
+Published melanoma plasma (Table S26),YUHELIX,0.9523809523809524
+Published melanoma plasma (Table S26),YUNOCA,1.0
+Published melanoma plasma (Table S26),YUDUAR,0.9761904761904763
+Published melanoma plasma (Table S26),YUWINTER,1.0
+Published melanoma plasma (Table S26),YUCLOCK,0.880952380952381
+Published melanoma plasma (Table S26),YUALOE,1.0
+Published melanoma plasma (Table S26),YUDJAN,1.0
+Published melanoma plasma (Table S26),YUFROME,0.9523809523809524
+Published melanoma plasma (Table S26),YUBOISE,0.9761904761904763
+Published melanoma plasma (Table S26),YUARGE,-0.8571428571428572
+Published melanoma plasma (Table S26),YUENZO,0.9047619047619048
+Published melanoma plasma (Table S26),YUBAIX,0.9761904761904763
+Published melanoma plasma (Table S26),YUVARDO,0.9761904761904763
+Published melanoma plasma (Table S26),YUROD,0.9047619047619048
+Published melanoma plasma (Table S26),YUSONG,0.9047619047619048
+Published melanoma plasma (Table S26),YUPESO,0.9761904761904763
+Published melanoma plasma (Table S26),YUFROZE,0.9523809523809524
+Published melanoma plasma (Table S26),YUGIM,0.9523809523809524
+Published melanoma plasma (Table S26),YUBLIT,0.9285714285714287
+Published melanoma plasma (Table S26),YUDIME,0.9523809523809524
+Published melanoma plasma (Table S26),YUNANCY,0.9285714285714287
+Published melanoma plasma (Table S26),YUCOT,0.8333333333333335
+Published melanoma plasma (Table S26),YUDEBIT,0.9523809523809524
+Published melanoma plasma (Table S26),YUBRET,0.9761904761904763
+Published melanoma plasma (Table S26),YUQUALE,0.8095238095238096
+Published melanoma plasma (Table S26),YUPRETE,0.9761904761904763
+Published melanoma plasma (Table S26),YURILES,0.9761904761904763
+Published melanoma plasma (Table S26),YUCADA,0.9761904761904763
+Published melanoma plasma (Table S26),YUBUMP,1.0
+Published melanoma plasma (Table S26),YUMAIN,0.9761904761904763
+Published melanoma plasma (Table S26),WU1293,0.9047619047619048
+Published melanoma plasma (Table S26),WU1384,0.9523809523809524
+Published melanoma plasma (Table S26),WU1457,0.9523809523809524
+Published melanoma plasma (Table S26),WU1609,0.5714285714285715
+Published melanoma plasma (Table S26),WU1824,0.38095238095238104
+Published melanoma plasma (Table S26),WU2109,1.0
+Published melanoma plasma (Table S26),WU2130,1.0
+Published melanoma plasma (Table S26),WU2204,0.9761904761904763
+Published melanoma plasma (Table S26),WU2321,1.0
+Published melanoma plasma (Table S26),WU2356,1.0
